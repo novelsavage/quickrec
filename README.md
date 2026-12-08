@@ -19,7 +19,7 @@
 ## English Summary (for Alesha)
 
 - **One thing:** **QuickRec** is an Android voice-capture app (`minSdk 29`) designed to eliminate the friction of *"unlock phone → open note app → type"* and vendor lock-in on hardware AI buttons. Pressing the power button (long press) or Nothing Phone (3a)’s **Essential Key** pops up a tiny floating recording bar directly over any app, transcribes speech completely offline in Japanese, and hands off text and/or `.m4a` audio to Gemini, ChatGPT, Claude, NotebookLM, Obsidian, Slack, or a custom Webhook in a single tap.
-- **AI Workflow:** Built across 6 rapid iterations (`v0.1.0` → `v0.6.0`) using **Google Antigravity** (HTML UI prototyping → Kotlin / Jetpack Compose / `sherpa-onnx` native implementation → Tailscale wireless ADB debugging on Nothing Phone (3a)).
+- **AI Workflow:** Built across 6 rapid iterations (`v0.1.0` → `v0.6.0`) using **Google Antigravity (Gemini 4 Neon)** (HTML UI prototyping → Kotlin / Jetpack Compose / `sherpa-onnx` native implementation → Tailscale wireless ADB debugging on Nothing Phone (3a)). The full 24-turn raw conversation log with English translations is browsable in [Slide 05](https://novelsavage.github.io/quickrec/#5).
 - **Testing & Improvements:**
   - *Essential Key overlay isolation (v0.4.0):* Moved `AssistRecordActivity` to a dedicated `singleInstance` task (`taskAffinity=""`) so the main app no longer flashes in front of other apps.
   - *Visualizer calibration (v0.5.0):* Combined ideas from Open WebUI, LiveKit, ElevenLabs, and Pipecat to stop over-amplifying room noise while keeping clear dynamic range.
@@ -36,9 +36,67 @@
 
 また、近年のスマートフォン（**Nothing Phone (3a) の Essential Key** など）は専用の物理ボタンを搭載し始めていますが、起動先がメーカー純正サービスに固定されています。QuickRec はその物理ボタンを **「どの AI にも 1 タップで繋げられる自分の即録音ボタン」** に変えます。
 
-<div align="center">
-  <img src="docs/assets/screen-home.png" width="240" alt="QuickRec ホーム画面（Nothing 風ミニマル UI）" />
-</div>
+### 実機スクリーンショット（Nothing Phone 3a）
+
+<table>
+  <tr>
+    <td align="center" width="25%">
+      <img src="docs/assets/screen-home.png" width="190" alt="QuickRec ホーム画面（Nothing 風ミニマル UI）" /><br />
+      <sub><strong>ホーム画面</strong><br />ドット時計・赤トリガー・マイク 1 行切替</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/assets/screenshots/screen-overlay.png" width="190" alt="極小フローティングオーバーレイ録音バー" /><br />
+      <sub><strong>極小オーバーレイバー</strong><br />物理ボタン押下で即録音＆波形表示</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/assets/screenshots/screen-ai-sheet.png" width="190" alt="AI 直行シート（1 タップ送信）" /><br />
+      <sub><strong>AI 直行シート</strong><br />共有シートを飛ばし各 AI・Webhook へ直送</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/assets/screenshots/screen-settings.png" width="190" alt="設定シート（ASR エンジン・Webhook・権限）" /><br />
+      <sub><strong>設定シート（右上の ⚙）</strong><br />STT エンジン・自動コピー・権限管理</sub>
+    </td>
+  </tr>
+</table>
+
+> ※ オーバーレイ・AI 直行・設定シートのスクショは `v0.3.0` 実機検証時に撮影したものです。`v0.6.0` ではこれに **Essential Key のタスク完全分離**、**OSS ハイブリッド波形**、デフォルトエンジンとしての **ReazonSpeech v2（日本語特化）** が追加されています。
+
+### 発表スライド（GitHub Pages）の様子
+
+👉 **公開 URL**：https://novelsavage.github.io/quickrec/ （初期表示：日本語／右下 `JP / EN` で英語切替・全 8 スライド・アニメーション＆インタラクション付き）
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://novelsavage.github.io/quickrec/#1"><img src="docs/assets/screenshots/pages-slide-01.png" alt="Slide 01: QuickRec タイトル" /></a><br />
+      <sub><strong>01 / タイトル</strong> — 実寸比アイコン・日本語デフォルト・<code>JP / EN</code> 切替</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="https://novelsavage.github.io/quickrec/#3"><img src="docs/assets/screenshots/pages-slide-03.png" alt="Slide 03: ライブインタラクティブフロー" /></a><br />
+      <sub><strong>03 / ライブフロー</strong> — スマホ縦長比率デモ・オフライン日本語変換・AI 直行</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://novelsavage.github.io/quickrec/#5"><img src="docs/assets/screenshots/pages-slide-05.png" alt="Slide 05: Antigravity × Gemini 4 Neon 全 24 往復 Raw 開発ログ" /></a><br />
+      <sub><strong>05 / AI 開発ログ</strong> — Antigravity × Gemini 4 Neon の全 24 往復 raw 会話＋英訳</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="https://novelsavage.github.io/quickrec/#6"><img src="docs/assets/screenshots/pages-slide-06.png" alt="Slide 06: 日本語音声認識パイプラインと理想的な音声入力" /></a><br />
+      <sub><strong>06 / 日本語 ASR 改善</strong> — 4 段階処理パイプライン図解＆実機ログ比較</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://novelsavage.github.io/quickrec/#7"><img src="docs/assets/screenshots/pages-slide-07.png" alt="Slide 07: 触り心地を変えた 3 つの改善" /></a><br />
+      <sub><strong>07 / 触り心地の 3 改修</strong> — タスク分離・OSS ハイブリッド波形比較・実寸比アイコン</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="https://novelsavage.github.io/quickrec/#8"><img src="docs/assets/screenshots/pages-slide-08.png" alt="Slide 08: 動作境界とエコシステム全体像" /></a><br />
+      <sub><strong>08 / エコシステム全体像</strong> — 動作境界バッジ＆ドラッグ可能なアイコンネットワークグラフ</sub>
+    </td>
+  </tr>
+</table>
 
 ### QuickRec v0.6.0 の主な機能
 
@@ -67,7 +125,7 @@
 
 ## 2. AI ツールと制作プロセス（AI Tools & Workflow）
 
-本プロジェクトは **Google Antigravity** を用いた対話駆動の開発サイクルで、`v0.1.0` から `v0.6.0` まで 6 回のイテレーションを重ねて実装しました。
+本プロジェクトは **Google Antigravity（Gemini 4 Neon）** を用いた対話駆動の開発サイクルで、`v0.1.0` から `v0.6.0` まで 6 回のイテレーションを重ねて実装しました（企画相談から v0.6.0 ビルドまでの全 24 往復の raw 会話ログ＋英訳は [発表スライド 05](https://novelsavage.github.io/quickrec/#5) でスクロール閲覧できます）。
 
 1. **HTML プロトタイピング**: 最初に HTML/Tailwind で 3 種類の UI コンセプトと極小バーをレンダリングし、徹底的に削ぎ落とした「案 3」を採用してから Android（Jetpack Compose）へ移植。
 2. **ワイヤレス実機デバッグ（USB → Tailscale ADB）**: Android SDK（`adb`, `aapt2`）と Tailscale 経由のワイヤレスデバッグを組み合わせ、実機（Nothing Phone 3a / Android 17）上でログ・音声波形・物理キーの `scanCode`・推論結果を検証しながら高速に改修。
