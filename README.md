@@ -16,25 +16,7 @@
 
 ---
 
-## English Summary (for Alesha)
-
-- **One thing:** **QuickRec** is an Android voice-capture app (`minSdk 29`) designed to eliminate the friction of *"unlock phone → open note app → type"* and vendor lock-in on hardware AI buttons. Pressing the power button (long press) or Nothing Phone (3a)’s **Essential Key** pops up a tiny floating recording bar directly over any app, transcribes speech completely offline in Japanese, and hands off text and/or `.m4a` audio to Gemini, ChatGPT, Claude, NotebookLM, Obsidian, Slack, or a custom Webhook in a single tap.
-- **AI Workflow:** Built across 6 rapid iterations (`v0.1.0` → `v0.6.0`) using **Google Antigravity (Gemini 4 Neon)** (HTML UI prototyping → Kotlin / Jetpack Compose / `sherpa-onnx` native implementation → Tailscale wireless ADB debugging on Nothing Phone (3a)). The full 24-turn raw conversation log with English translations is browsable in [Slide 05](https://novelsavage.github.io/quickrec/#5).
-- **Testing & Improvements:**
-  - *Essential Key overlay isolation (v0.4.0):* Moved `AssistRecordActivity` to a dedicated `singleInstance` task (`taskAffinity=""`) so the main app no longer flashes in front of other apps.
-  - *Visualizer calibration (v0.5.0):* Combined ideas from Open WebUI, LiveKit, ElevenLabs, and Pipecat to stop over-amplifying room noise while keeping clear dynamic range.
-  - *Japanese ASR overhaul (v0.6.0):* Switched default engine from multilingual SenseVoice-Small (which misrecognized Japanese as `'MA T日'` / `'麻迷 T'`) to Japanese-specialized **ReazonSpeech v2** (`sherpa-onnx-zipformer-ja-reazonspeech`, ~355–472 ms warm inference) with Hann-windowed Sinc resampling and silence padding.
-  - *App icon refinement (v0.5.0–v0.6.0):* Redesigned to a flat close-up matching the real Nothing Phone (3a) right-edge button proportions, placing the side frame outline layer cleanly above the protruding buttons.
-- **One bigger possibility:** Turning proprietary hardware AI triggers on smartphones into an open, user-owned capture layer that routes local speech directly to whichever AI agent, local LLM, or automated Webhook workflow the user prefers.
-- **Working vs. External Scope:** Recording, waveform metering, Bluetooth/internal mic routing, PCM decoding, offline transcription, clipboard auto-copy, targeted `Intent` dispatch, and Webhook upload all run on-device in Kotlin. Prompt execution and AI responses are handled by the receiving AI apps or user’s Webhook server.
-
----
-
-## 1. One thing — 解く「小さな困りごと」とプロダクト概要
-
-打刻や作業メモ、ふと浮かんだタスクを残したいとき、**「画面を見る → ロック解除 → メモアプリを開く → 入力する」**という数ステップが面倒で、結局あと回しにして忘れてしまいます。標準のボイスメモも、毎回 OS 共有シートから目的のアプリを探す手間があり、Bluetooth イヤホン装着時に「今どっちのマイクで録られているか」が分かりづらい課題がありました。
-
-また、近年のスマートフォン（**Nothing Phone (3a) の Essential Key** など）は専用の物理ボタンを搭載し始めていますが、起動先がメーカー純正サービスに固定されています。QuickRec はその物理ボタンを **「どの AI にも 1 タップで繋げられる自分の即録音ボタン」** に変えます。
+## スクリーンショット ＆ 発表スライド（GitHub Pages）
 
 ### 実機スクリーンショット（Nothing Phone 3a）
 
@@ -98,6 +80,28 @@
   </tr>
 </table>
 
+---
+
+## English Summary (for Alesha)
+
+- **One thing:** **QuickRec** is an Android voice-capture app (`minSdk 29`) designed to eliminate the friction of *"unlock phone → open note app → type"* and vendor lock-in on hardware AI buttons. Pressing the power button (long press) or Nothing Phone (3a)’s **Essential Key** pops up a tiny floating recording bar directly over any app, transcribes speech completely offline in Japanese, and hands off text and/or `.m4a` audio to Gemini, ChatGPT, Claude, NotebookLM, Obsidian, Slack, or a custom Webhook in a single tap.
+- **AI Workflow:** Built across 6 rapid iterations (`v0.1.0` → `v0.6.0`) using **Google Antigravity (Gemini 4 Neon)** (HTML UI prototyping → Kotlin / Jetpack Compose / `sherpa-onnx` native implementation → Tailscale wireless ADB debugging on Nothing Phone (3a)). The full 24-turn raw conversation log with English translations is browsable in [Slide 05](https://novelsavage.github.io/quickrec/#5).
+- **Testing & Improvements:**
+  - *Essential Key overlay isolation (v0.4.0):* Moved `AssistRecordActivity` to a dedicated `singleInstance` task (`taskAffinity=""`) so the main app no longer flashes in front of other apps.
+  - *Visualizer calibration (v0.5.0):* Combined ideas from Open WebUI, LiveKit, ElevenLabs, and Pipecat to stop over-amplifying room noise while keeping clear dynamic range.
+  - *Japanese ASR overhaul (v0.6.0):* Switched default engine from multilingual SenseVoice-Small (which misrecognized Japanese as `'MA T日'` / `'麻迷 T'`) to Japanese-specialized **ReazonSpeech v2** (`sherpa-onnx-zipformer-ja-reazonspeech`, ~355–472 ms warm inference) with Hann-windowed Sinc resampling and silence padding.
+  - *App icon refinement (v0.5.0–v0.6.0):* Redesigned to a flat close-up matching the real Nothing Phone (3a) right-edge button proportions, placing the side frame outline layer cleanly above the protruding buttons.
+- **One bigger possibility:** Turning proprietary hardware AI triggers on smartphones into an open, user-owned capture layer that routes local speech directly to whichever AI agent, local LLM, or automated Webhook workflow the user prefers.
+- **Working vs. External Scope:** Recording, waveform metering, Bluetooth/internal mic routing, PCM decoding, offline transcription, clipboard auto-copy, targeted `Intent` dispatch, and Webhook upload all run on-device in Kotlin. Prompt execution and AI responses are handled by the receiving AI apps or user’s Webhook server.
+
+---
+
+## 1. One thing — 解く「小さな困りごと」とプロダクト概要
+
+打刻や作業メモ、ふと浮かんだタスクを残したいとき、<strong>「画面を見る → ロック解除 → メモアプリを開く → 入力する」</strong>という数ステップが面倒で、結局あと回しにして忘れてしまいます。標準のボイスメモも、毎回 OS 共有シートから目的のアプリを探す手間があり、Bluetooth イヤホン装着時に「今どっちのマイクで録られているか」が分かりづらい課題がありました。
+
+また、近年のスマートフォン（**Nothing Phone (3a) の Essential Key** など）は専用の物理ボタンを搭載し始めていますが、起動先がメーカー純正サービスに固定されています。QuickRec はその物理ボタンを **「どの AI にも 1 タップで繋げられる自分の即録音ボタン」** に変えます。
+
 ### QuickRec v0.6.0 の主な機能
 
 1. **物理ボタン即録音＆独立極小オーバーレイ**
@@ -115,7 +119,7 @@
      - [pipecat-ai/voice-ui-kit — `VoiceVisualizer/index.tsx`](https://github.com/pipecat-ai/voice-ui-kit/blob/main/package/src/visualizers/VoiceVisualizer/index.tsx)
 4. **日本語特化オンデバイス音声認識（ReazonSpeech v2）＆高音質デコード**
    - 35,000 時間の日本語コーパスで学習された **ReazonSpeech v2**（`sherpa-onnx-zipformer-ja-reazonspeech-2024-08-01` int8）をデフォルト搭載（[ReazonSpeechTranscriber.kt](app/src/main/kotlin/com/novelsavage/quickrec/stt/ReazonSpeechTranscriber.kt)）。
-   - [AudioDecoder.kt](app/src/main/kotlin/com/novelsavage/quickrec/stt/AudioDecoder.kt) に **Hann 窓付き Sinc ローパスリサンプラー（半径 6 タップ）**、小声向け穏やかなピーク正規化、前後 `0.35 秒` 無音パディングを導入し、44.1kHz → 16kHz 変換時の音質劣化と語頭・語尾欠けを防ぎます。
+   - [AudioDecoder.kt](app/src/main/kotlin/com/novelsavage/quickrec/stt/AudioDecoder.kt) に <strong>Hann 窓付き Sinc ローパスリサンプラー（半径 6 タップ）</strong>、小声向け穏やかなピーク正規化、前後 `0.35 秒` 無音パディングを導入し、44.1kHz → 16kHz 変換時の音質劣化と語頭・語尾欠けを防ぎます。
    - **SenseVoice-Small**・**OS 標準（`Android SpeechRecognizer`）** とのワンタップ比較切替や、自動クリップボードコピーにも対応。
 5. **OS 共有シートをスキップする「AI 直行シート」＆マイク実測切替**
    - 録音完了後に **Gemini / ChatGPT / Claude / NotebookLM / Slack / Obsidian / Keep / Discord / Webhook** へ、`テキスト` / `音声(.m4a)` / `両方` を選んで `Intent.setPackage()` で直接送信。
@@ -137,7 +141,7 @@
 | **v0.3.0** | 物理ボタン起動時の極小フローティングバー、AI 直行シート、`sherpa-onnx`（SenseVoice-Small）＆ OS 標準 STT 比較を統合 |
 | **v0.4.0** | `AssistRecordActivity` のタスク分離による Essential Key 完全オーバーレイ化、40ms 左スクロール波形へ刷新 |
 | **v0.5.0** | OSS 3 手法ハイブリッド・ビジュアライザーへ再設計、Phone (3a) 実機比フラットアプリアイコン作成 |
-| **v0.6.0** | **ReazonSpeech v2（日本語特化）**統合＆デフォルト化、`AudioDecoder` 低域通過リサンプラー導入、アイコン輪郭線レイヤー修正 |
+| **v0.6.0** | <strong>ReazonSpeech v2（日本語特化）</strong>統合＆デフォルト化、`AudioDecoder` 低域通過リサンプラー導入、アイコン輪郭線レイヤー修正 |
 
 ---
 
