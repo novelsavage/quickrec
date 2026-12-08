@@ -4,19 +4,52 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- 外周の Nothing ドットリング (半径 25.5 / 16等分) -->
-    <path
-        android:fillColor="#E0E0E0"
-        android:pathData="M 79.50,54.00 m -1.45,0 a 1.45,1.45 0 1,0 2.90,0 a 1.45,1.45 0 1,0 -2.90,0 M 77.56,63.76 m -1.45,0 a 1.45,1.45 0 1,0 2.90,0 a 1.45,1.45 0 1,0 -2.90,0 M 72.03,72.03 m -1.45,0 a 1.45,1.45 0 1,0 2.90,0 a 1.45,1.45 0 1,0 -2.90,0 M 63.76,77.56 m -1.45,0 a 1.45,1.45 0 1,0 2.90,0 a 1.45,1.45 0 1,0 -2.90,0 M 54.00,79.50 m -1.45,0 a 1.45,1.45 0 1,0 2.90,0 a 1.45,1.45 0 1,0 -2.90,0 M 44.24,77.56 m -1.45,0 a 1.45,1.45 0 1,0 2.90,0 a 1.45,1.45 0 1,0 -2.90,0 M 35.97,72.03 m -1.45,0 a 1.45,1.45 0 1,0 2.90,0 a 1.45,1.45 0 1,0 -2.90,0 M 30.44,63.76 m -1.45,0 a 1.45,1.45 0 1,0 2.90,0 a 1.45,1.45 0 1,0 -2.90,0 M 28.50,54.00 m -1.45,0 a 1.45,1.45 0 1,0 2.90,0 a 1.45,1.45 0 1,0 -2.90,0 M 30.44,44.24 m -1.45,0 a 1.45,1.45 0 1,0 2.90,0 a 1.45,1.45 0 1,0 -2.90,0 M 35.97,35.97 m -1.45,0 a 1.45,1.45 0 1,0 2.90,0 a 1.45,1.45 0 1,0 -2.90,0 M 44.24,30.44 m -1.45,0 a 1.45,1.45 0 1,0 2.90,0 a 1.45,1.45 0 1,0 -2.90,0 M 54.00,28.50 m -1.45,0 a 1.45,1.45 0 1,0 2.90,0 a 1.45,1.45 0 1,0 -2.90,0 M 63.76,30.44 m -1.45,0 a 1.45,1.45 0 1,0 2.90,0 a 1.45,1.45 0 1,0 -2.90,0 M 72.03,35.97 m -1.45,0 a 1.45,1.45 0 1,0 2.90,0 a 1.45,1.45 0 1,0 -2.90,0 M 77.56,44.24 m -1.45,0 a 1.45,1.45 0 1,0 2.90,0 a 1.45,1.45 0 1,0 -2.90,0" />
-    <!-- 内側の極細ホワイトリング -->
+    <!-- Nothing Phone (3a) 右側面ストレートフレーム境界線 -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M 54,54 m -19.0,0 a 19.0,19.0 0 1,0 38.0,0 a 19.0,19.0 0 1,0 -38.0,0"
-        android:strokeAlpha="0.90"
+        android:pathData="M 75,0 L 75,108"
+        android:strokeAlpha="0.55"
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="1.7" />
-    <!-- 中央の Nothing Red 録音サークル -->
+        android:strokeWidth="2.0" />
+    <!-- 上：電源ボタン（フラット・やや長め：実測比 9.2% of H -> 16.8dp） -->
+    <path
+        android:fillColor="#E4E4E7"
+        android:pathData="M 75,31.0 h 1.8 a 1.0,1.0 0 0,1 1.0,1.0 v 14.8 a 1.0,1.0 0 0,1 -1.0,1.0 h -1.8 z" />
+    <!-- 下：Essential Key（丸みカプセル・実測比 6.2% of H -> 11.2dp） -->
     <path
         android:fillColor="#E32626"
-        android:pathData="M 54,54 m -11.2,0 a 11.2,11.2 0 1,0 22.4,0 a 11.2,11.2 0 1,0 -22.4,0" />
+        android:pathData="M 75,59.6 h 1.7 a 1.7,1.7 0 0,1 1.7,1.7 v 7.8 a 1.7,1.7 0 0,1 -1.7,1.7 h -1.7 z" />
+    <!-- 画面側 録音波形 5 本（フラット丸端） -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M 30,48 L 30,60"
+        android:strokeAlpha="0.55"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.4" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M 38,41 L 38,67"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.4" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M 46,36 L 46,72"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.4" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M 54,43 L 54,65"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.4" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M 62,49 L 62,59"
+        android:strokeAlpha="0.55"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.4" />
 </vector>

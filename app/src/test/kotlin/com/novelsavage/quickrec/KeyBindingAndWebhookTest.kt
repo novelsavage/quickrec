@@ -95,25 +95,60 @@ class KeyBindingAndWebhookTest {
     }
 
     @Test
-    fun `RelativeAmplitudeMeter stays quiet in silence, boosts soft speech, and settles back down`() {
+    fun `RelativeAmplitudeMeter stays quiet in silence, responds to speech, and decays quickly`() {
         val meter = RelativeAmplitudeMeter()
         var silenceLevel = 0f
-        repeat(20) {
+        repeat(15) {
             silenceLevel = meter.process(40)
         }
-        assertTrue("Silence should stay near zero, got $silenceLevel", silenceLevel < 0.08f)
+        assertTrue("Silence should stay < 0.05, got $silenceLevel", silenceLevel < 0.05f)
 
-        var softSpeechPeak = 0f
+        var speechPeak = 0f
         repeat(8) {
-            softSpeechPeak = maxOf(softSpeechPeak, meter.process(1200))
+            speechPeak = maxOf(speechPeak, meter.process(1400))
         }
-        assertTrue("Soft speech should boost > 0.5, got $softSpeechPeak", softSpeechPeak > 0.5f)
+        assertTrue("Normal speech (1400) should exceed 0.50, got $speechPeak", speechPeak > 0.50f)
 
         var postSilence = 1f
-        repeat(20) {
+        repeat(10) {
             postSilence = meter.process(40)
         }
-        assertTrue("Post-speech silence should settle near zero, got $postSilence", postSilence < 0.08f)
+        assertTrue("Post-speech silence should decay < 0.05, got $postSilence", postSilence < 0.05f)
+    }
+
+    @Test
+    fun `RelativeAmplitudeMeter suppresses breath and mild room noise`() {
+        val meter = RelativeAmplitudeMeter()
+        repeat(12) { meter.process(40) }
+
+        var breathPeak = 0f
+        repeat(8) {
+            breathPeak = maxOf(breathPeak, meter.process(120))
+        }
+        assertTrue("Breath/ambient sound (120) should stay < 0.15, got $breathPeak", breathPeak < 0.15f)
+    }
+
+    @Test
+    fun `RelativeAmplitudeMeter preserves dynamic range across whisper, normal, and loud speech`() {
+        val whisperMeter = RelativeAmplitudeMeter()
+        repeat(12) { whisperMeter.process(40) }
+        var whisperPeak = 0f
+        repeat(8) { whisperPeak = maxOf(whisperPeak, whisperMeter.process(350)) }
+        assertTrue("Whisper (350) should be in 0.15..0.45, got $whisperPeak", whisperPeak in 0.15f..0.45f)
+
+        val normalMeter = RelativeAmplitudeMeter()
+        repeat(12) { normalMeter.process(40) }
+        var normalPeak = 0f
+        repeat(8) { normalPeak = maxOf(normalPeak, normalMeter.process(1400)) }
+        assertTrue("Normal speech (1400) should be in 0.50..0.85, got $normalPeak", normalPeak in 0.50f..0.85f)
+
+        val loudMeter = RelativeAmplitudeMeter()
+        repeat(12) { loudMeter.process(40) }
+        var loudPeak = 0f
+        repeat(8) { loudPeak = maxOf(loudPeak, loudMeter.process(4000)) }
+        assertTrue("Loud speech (4000) should exceed 0.85, got $loudPeak", loudPeak > 0.85f)
+
+        assertTrue(whisperPeak < normalPeak && normalPeak < loudPeak)
     }
 
     @Test
@@ -121,10 +156,10 @@ class KeyBindingAndWebhookTest {
         val meter = RelativeAmplitudeMeter()
         repeat(10) { meter.process(40) }
         var speech = 0f
-        repeat(4) {
-            speech = meter.process(1500)
+        repeat(6) {
+            speech = meter.process(1400)
         }
-        assertTrue("Expected elevated speech level before zero frame, got $speech", speech > 0.6f)
+        assertTrue("Expected elevated speech level before zero frame, got $speech", speech > 0.50f)
 
         val afterZero = meter.process(0)
         assertTrue("Single 0 dropout should not collapse level to zero, got $afterZero", afterZero > speech * 0.7f)
@@ -137,25 +172,13 @@ class KeyBindingAndWebhookTest {
         meter.process(25_000)
 
         var speechAfterImpulse = 0f
-        repeat(5) {
-            speechAfterImpulse = maxOf(speechAfterImpulse, meter.process(1000))
+        repeat(8) {
+            speechAfterImpulse = maxOf(speechAfterImpulse, meter.process(1400))
         }
         assertTrue(
-            "Normal speech after impulse should remain > 0.5, got $speechAfterImpulse",
-            speechAfterImpulse > 0.5f,
+            "Normal speech after impulse should remain > 0.50, got $speechAfterImpulse",
+            speechAfterImpulse > 0.50f,
         )
-    }
-
-    @Test
-    fun `RelativeAmplitudeMeter responds strongly to quiet whisper`() {
-        val meter = RelativeAmplitudeMeter()
-        repeat(10) { meter.process(40) }
-
-        var whisperPeak = 0f
-        repeat(6) {
-            whisperPeak = maxOf(whisperPeak, meter.process(200))
-        }
-        assertTrue("Quiet whisper (200) should trigger > 0.45, got $whisperPeak", whisperPeak > 0.45f)
     }
 
     @Test
@@ -165,12 +188,12 @@ class KeyBindingAndWebhookTest {
         repeat(20) {
             noisySilence = meter.process(250)
         }
-        assertTrue("Elevated steady noise floor should settle < 0.10, got $noisySilence", noisySilence < 0.10f)
+        assertTrue("Elevated steady noise floor should settle < 0.08, got $noisySilence", noisySilence < 0.08f)
 
         var speechAboveNoise = 0f
-        repeat(6) {
-            speechAboveNoise = maxOf(speechAboveNoise, meter.process(1500))
+        repeat(8) {
+            speechAboveNoise = maxOf(speechAboveNoise, meter.process(2200))
         }
-        assertTrue("Speech above noisy floor should exceed 0.55, got $speechAboveNoise", speechAboveNoise > 0.55f)
+        assertTrue("Speech above noisy floor should exceed 0.50, got $speechAboveNoise", speechAboveNoise > 0.50f)
     }
 }

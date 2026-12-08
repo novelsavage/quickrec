@@ -5,14 +5,14 @@ import kotlin.math.pow
 
 class RelativeAmplitudeMeter {
     private var noiseFloorDb: Double = INITIAL_NOISE_FLOOR_DB
-    private var speechPeakDb: Double = INITIAL_SPEECH_PEAK_DB
+    private var speechPeakDb: Double = MIN_PEAK_CEILING_DB
     private var smoothedLevel: Float = 0f
     private var frameCount: Int = 0
     private var consecutiveZeroCount: Int = 0
 
     fun reset() {
         noiseFloorDb = INITIAL_NOISE_FLOOR_DB
-        speechPeakDb = INITIAL_SPEECH_PEAK_DB
+        speechPeakDb = MIN_PEAK_CEILING_DB
         smoothedLevel = 0f
         frameCount = 0
         consecutiveZeroCount = 0
@@ -25,7 +25,7 @@ class RelativeAmplitudeMeter {
             consecutiveZeroCount++
             if (consecutiveZeroCount <= 2 && frameCount > 1) {
                 smoothedLevel *= 0.86f
-                if (smoothedLevel < 0.015f) {
+                if (smoothedLevel < 0.02f) {
                     smoothedLevel = 0f
                 }
                 return smoothedLevel.coerceIn(0f, 1f)
@@ -50,30 +50,34 @@ class RelativeAmplitudeMeter {
         noiseFloorDb = noiseFloorDb.coerceIn(-72.0, -24.0)
 
         val peakInputDb = if (frameCount <= 4) {
-            minOf(db, noiseFloorDb + 16.0)
+            minOf(db, MIN_PEAK_CEILING_DB)
         } else {
             db
         }
         if (peakInputDb > speechPeakDb) {
-            val step = minOf((peakInputDb - speechPeakDb) * 0.45, 3.5)
+            val step = minOf((peakInputDb - speechPeakDb) * 0.42, 4.0)
             speechPeakDb += step
         } else {
-            speechPeakDb += (peakInputDb - speechPeakDb) * 0.08
+            speechPeakDb += (peakInputDb - speechPeakDb) * 0.035
         }
-        speechPeakDb = speechPeakDb.coerceIn(noiseFloorDb + 10.0, -4.0)
+        val minCeiling = maxOf(MIN_PEAK_CEILING_DB, noiseFloorDb + 18.0)
+        speechPeakDb = speechPeakDb.coerceIn(minCeiling, -4.0)
 
-        val gateDb = noiseFloorDb + 2.0
-        val span = (speechPeakDb - gateDb).coerceIn(10.0, 26.0)
+        val gateDb = noiseFloorDb + NOISE_GATE_MARGIN_DB
+        val span = (speechPeakDb - gateDb).coerceIn(MIN_SPAN_DB, MAX_SPAN_DB)
         val rawNorm = if (db <= gateDb) {
             0.0
         } else {
             ((db - gateDb) / span).coerceIn(0.0, 1.0)
         }
 
-        val shaped = rawNorm.pow(0.60).toFloat()
-        val alpha = if (shaped > smoothedLevel) 0.88f else 0.26f
-        smoothedLevel += (shaped - smoothedLevel) * alpha
-        if (smoothedLevel < 0.015f) {
+        val shaped = rawNorm.pow(EXPANDER_EXPONENT).toFloat()
+        smoothedLevel = when {
+            rawNorm == 0.0 -> (smoothedLevel - SILENCE_DECAY_STEP).coerceAtLeast(0f)
+            shaped > smoothedLevel -> smoothedLevel + (shaped - smoothedLevel) * 0.65f
+            else -> smoothedLevel + (shaped - smoothedLevel) * 0.26f
+        }
+        if (smoothedLevel < 0.02f) {
             smoothedLevel = 0f
         }
         return smoothedLevel.coerceIn(0f, 1f)
@@ -81,6 +85,11 @@ class RelativeAmplitudeMeter {
 
     companion object {
         private const val INITIAL_NOISE_FLOOR_DB = -55.0
-        private const val INITIAL_SPEECH_PEAK_DB = -42.0
+        private const val MIN_PEAK_CEILING_DB = -20.0
+        private const val NOISE_GATE_MARGIN_DB = 5.0
+        private const val MIN_SPAN_DB = 20.0
+        private const val MAX_SPAN_DB = 34.0
+        private const val EXPANDER_EXPONENT = 1.45
+        private const val SILENCE_DECAY_STEP = 0.14f
     }
 }
