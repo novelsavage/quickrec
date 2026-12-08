@@ -1143,11 +1143,20 @@
       color: #ffffff;
       border-radius: 20px 6px 20px 20px;
       padding: 13px 18px;
-      max-width: 78%;
-      font-size: 17px;
+      max-width: 84%;
+      font-size: 16px;
       font-weight: 600;
-      line-height: 1.52;
+      line-height: 1.5;
       box-shadow: 0 6px 18px rgba(22, 22, 24, 0.09);
+    }
+    .chat-user-trans {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.72);
     }
     .chat-ai-wrap {
       max-width: 84%;
@@ -2264,13 +2273,13 @@
           return [
             {
               v: 'v0.1',
-              time: '00:00',
+              time: '23:49',
               title: pick('Core Capture Prototype', '録音＋物理キー基盤'),
               sub: pick('Assistant hook + Accessibility + Webhook', '電源長押し連携・キー学習・Webhook'),
-              user: pick(
-                'Typing tasks or time-clock entries is a hassle. Using Gemini 4 Neon in Antigravity, let’s build an Android app that records on Power or Essential Key press and hands off to any AI.',
-                '「打刻とか浮かんできたタスクをメモアプリ開いて打つの面倒。Nothing Phone (3a) の電源長押しやエッセンシャルキーで録音だけして、いろんな AI に渡したい」'
-              ),
+              user: {
+                ja: '打刻とか浮かんできたタスクをキーボードで打つのめんどい、もはやメモアプリ開くのも面倒だからスマホで、俺Nothing Phone 3A使ってるから、Androidの電源ボタン長押しのアシスタントとして録音だけする（そのあとその音声ファイルをいろんなエージェントに渡せたりするといい）のとか、できるならエッシェンシャルキーをハックしてそこに割り当てたい<br>APK第一でいいよ',
+                en: 'Typing clock-ins or random tasks on a keyboard is a pain—even opening a memo app feels like too much. I use a Nothing Phone (3a), so I want Power long-press assistant to just record (and pass that audio to any AI agent), or better yet hack the Essential Key to trigger it. APK-first is fine.'
+              },
               ai: pick(
                 'Scaffolded QuickRec in Kotlin on Gemini 4 Neon: foreground .m4a recording, default Assistant hook, AccessibilityService key learning, and Webhook POST.',
                 'QuickRec プロトタイプを構築。フォアグラウンド .m4a 録音、標準アシスタント起動、キー学習 AccessibilityService、Webhook POST を実装しました。'
@@ -2279,13 +2288,13 @@
             },
             {
               v: 'v0.2',
-              time: '09:10',
+              time: '00:22',
               title: pick('Nothing UI + Live BT Mic', 'Nothing UI ＋ マイク切替'),
               sub: pick('Minimal black UI & AudioDeviceCallback', '極限の引き算 UI・Bluetooth 実測判定'),
-              user: pick(
-                'The UI is too cluttered—make it ultra-simple like Nothing OS. Also show clearly whether my Bluetooth earbuds or phone mic is actually recording, like Discord.',
-                '「UI がごちゃごちゃしすぎているので Nothing 標準みたいに超シンプルにしたい。BT イヤホン繋がってても、どのマイクで録音してるか Discord みたいに見て切り替えたい」'
-              ),
+              user: {
+                ja: 'まず、UIがごちゃごちゃしすぎているのでシンプルにしたい　UIはNothing標準のやつ好きなので参考にしてね　設定は隠しといて、ボタンとかで出せるようにしよう<br>あと、BTイヤホンとか繋がってても、どのマイクで録音してるのか分かるようにしたい　PCのDiscordとかのイメージだけど、スマホでもできんの？',
+                en: 'First, the UI is way too cluttered—let’s simplify it. I love Nothing’s stock UI so use that as a reference, and hide settings behind a button. Also, even with Bluetooth earbuds connected, I want to see which mic is recording—like Discord on PC. Can Android even do that?'
+              },
               ai: pick(
                 'Prototyped 3 HTML mockups first, then ported the cleanest pure-black Nothing UI to Compose with a 1-row Bluetooth / Built-in mic switcher verified by routedDevice.',
                 'HTML で 3 案比較した最小の純黒 UI を Jetpack Compose へ移植。AudioDeviceCallback ＋ routedDevice 実測で Bluetooth / 本体マイクを 1 タップ切替にしました。'
@@ -2294,13 +2303,13 @@
             },
             {
               v: 'v0.3',
-              time: '10:49',
+              time: '10:38',
               title: pick('Floating Mini-Bar + Direct AI', '極小バー ＋ AI 直送り'),
               sub: pick('Overlay pill, direct intents & sherpa-onnx', '画面を覆わない極小バー・AI 直行シート'),
-              user: pick(
-                'Keep the trigger bar minimal like a floating pill, compute relative audio level so the meter moves cleanly, skip the Android share sheet, and bundle offline speech recognition!',
-                '「1（トリガー）は極小バー型にして、波形は相対音量で動くようにしてほしい。AI への共有シートも飛ばして直送りしたいし、オフライン音声エンジンも積める？」'
-              ),
+              user: {
+                ja: 'いいね！！神のアプリになってきた<br>1は極小バー型で、音声ヴィジュアライザー機能全般に言えることなんだけど、音量の変化が小さいから、絶対音量じゃなくて相対音量？？にしてほしい<br>あと、共有の挙動もうちょいどうにかならないかな　sherpa-onnx + SenseVoice-Smallが本命なんだよね？',
+                en: 'Nice!! This is turning into a god-tier app. Make #1 a tiny floating bar, and for the visualizer—volume changes look too small, so use relative volume instead of absolute?? Also can we improve sharing, and is sherpa-onnx + SenseVoice-Small the main pick?'
+              },
               ai: pick(
                 'Added the floating mini-bar overlay, direct AI target dispatcher (Gemini / ChatGPT / Claude / Obsidian), and bundled sherpa-onnx + SenseVoice-Small.',
                 'フローティング極小録音バー、OS 共有をスキップする AI 直行シート、sherpa-onnx によるオフライン音声文字起こしを統合しました。'
@@ -2312,10 +2321,10 @@
               time: '11:30',
               title: pick('Essential Key Task Isolation', 'Essential Key 完全独立'),
               sub: pick('singleInstance fix via Tailscale ADB', '本体アプリが映らない独立起動へ改修'),
-              user: pick(
-                'Switched to wireless ADB over Tailscale! Power long-press feels ideal, but Essential Key flashes the main app behind the overlay—that feels wrong.',
-                '「USB やめて Tailscale 経由の Wi-Fi デバッグ繋いだ！電源長押しでの挙動は理想的なんだけど、エッセンシャルキーは一度本体アプリが起動して上にオーバーレイされるから違う」'
-              ),
+              user: {
+                ja: 'USB接続やめた　olive経由のwifiデバッグできる？　tailscaleもつないだよ<br>なんかビジュアライザー鈍感すぎる　参考になりそうなの調べてみて<br>あと、電源ボタン長押しでのアシスタントとしての挙動は理想的なんだけど、エッセンシャルキーは一度アプリが起動してその上でオーバーレイして起動されるからなんか違うな　あと、アプリアイコンなんとかしたい',
+                en: 'Dropped the USB cable—can we Wi-Fi debug over campus Wi-Fi (olive)? Connected Tailscale too. Also the visualizer feels way too dull; look up good references. Power long-press feels ideal, but Essential Key launches the main app behind the overlay, which feels off. Oh, and let’s fix the app icon.'
+              },
               ai: pick(
                 'Separated OverlayCaptureActivity with taskAffinity="" and singleInstance so Essential Key floats strictly above whatever app you are already using.',
                 'OverlayCaptureActivity に taskAffinity="" と singleInstance を設定し、元のアプリ（ブラウザや X 等）を隠さず極小バーだけ起動するよう修正しました。'
@@ -2324,13 +2333,13 @@
             },
             {
               v: 'v0.5',
-              time: '11:56',
+              time: '11:50',
               title: pick('OSS Hybrid Meter & True Icon', 'OSS 波形 ＋ 実寸アイコン'),
               sub: pick('Open WebUI × LiveKit × Pipecat + Phone 3a', '3 つの OSS 統合・Phone (3a) 忠実比率'),
-              user: pick(
-                'The visualizer is way too sensitive! Find proven open-source AI agent algorithms with citations. Also make the side-button icon match actual Nothing Phone (3a) proportions cleanly.',
-                '「ビジュアライザーが高感度すぎる！OSS の AI エージェントから良さげなアルゴリズムを出典付きで探してハイブリッド実装して。アイコンも実際の Phone (3a) の画面とボタン比率に忠実にして」'
-              ),
+              user: {
+                ja: 'アイコンは、電源ボタン、エッセンシャルキーとかを模して、そこで録音できるよ！！ってことを図示したい<br>フラットデザインでいいんだけど、逆に、スマホの端末画面の大きさと電源ボタン類の大きさがチグハグだからそれを忠実にして<br>ビジュアライザーはOSSのAIエージェントとかで良さげなアルゴリズムさがしてきてくれ　出典も示しつつ　ハイブリッドで実装して',
+                en: 'For the icon, I want to mimic the Power & Essential keys to visually show "you can record right here!!" Flat design is good, but the screen-to-button ratio looks off—make it faithful to the real Phone (3a). For the visualizer, find proven algorithms from OSS AI agents with citations and build a hybrid.'
+              },
               ai: pick(
                 'Implemented an Open WebUI (^1.45) × LiveKit (adaptive peak) × Pipecat (noise gate & decay) meter, plus a flat Phone (3a) icon with outline layer drawn cleanly above the keys.',
                 'Open WebUI (^1.45) × LiveKit × Pipecat のハイブリッド波形を実装。アイコンも実測比（電源 9.2%・Essential 6.2%）で輪郭線をボタン前面に再構成しました。'
@@ -2342,10 +2351,10 @@
               time: '12:17',
               title: pick('Japanese ASR Breakthrough', '日本語 ASR 特化改善'),
               sub: pick('ReazonSpeech v2 + Sinc anti-aliasing', '3.5万時間学習モデル ＋ Sinc リサンプル'),
-              user: pick(
-                'Icon looks great! Next problem: speech recognition accuracy is completely broken right now. Let’s specialize cleanly in Japanese first.',
-                '「アイコンはいいんだけど、音声認識の精度が終わってます！とりあえず日本語に特化してちゃんと聞き取れるようにしたい」'
-              ),
+              user: {
+                ja: 'アイコンはいいんだけど、なんか端末の輪郭よりボタンのレンダリングがレイヤー上にある？下にしてくれ<br>あと、なんか音声認識の精度が終わってます　とりあえず日本語に特化したい',
+                en: 'The icon is nice, but wait—are the buttons rendered on a layer above the phone outline? Put them underneath. Also, speech recognition accuracy is completely cooked right now. Let’s specialize in Japanese first.'
+              },
               ai: pick(
                 'Replaced multilingual SenseVoice with 35,000-hr Japanese ReazonSpeech v2 Zipformer + Hann-windowed Sinc low-pass resampler. Warm inference dropped to 355–472 ms (17/17 tests passing).',
                 '多言語 SenseVoice-Small を 3.5 万時間日本語学習 ReazonSpeech v2 へ置換し Hann Sinc ローパスを導入。355–472 ms で自然な日本語へ劇的改善（テスト 17/17 通過）。'
@@ -2403,6 +2412,7 @@
                   '</div>' +
                   '<div class="chat-scroll" id="js-chat-scroll">' +
                     steps.map(function (st, idx) {
+                      var up = pair(st.user.en, st.user.ja);
                       return (
                         '<div class="chat-group" data-chat-ver="' + idx + '">' +
                           '<div class="chat-sep">' +
@@ -2410,7 +2420,10 @@
                           '</div>' +
                           '<div class="chat-row is-user">' +
                             '<div class="chat-av"><img src="assets/mori-icon.jpg" alt="Mori" /></div>' +
-                            '<div class="chat-user-bubble">' + st.user + '</div>' +
+                            '<div class="chat-user-bubble">' +
+                              '<div>' + up.main + '</div>' +
+                              '<div class="chat-user-trans">' + up.sub + '</div>' +
+                            '</div>' +
                           '</div>' +
                           '<div class="chat-row is-ai">' +
                             '<div class="chat-av is-gemini">' + BRAND_ICONS.gemini('f5-msg-gem-' + idx) + '</div>' +
@@ -2428,7 +2441,7 @@
                   '</div>' +
                 '</div>' +
               '</div>' +
-              '<div class="kicker" style="color:var(--faint);">' + pick('ACTUAL DEV CHAT ON ANTIGRAVITY (GEMINI 4 NEON) · TAILSCALE WIRELESS ADB', 'ANTIGRAVITY × GEMINI 4 NEON の実開発チャット履歴（左リスト選択・右スクロール対応）') + '</div>' +
+              '<div class="kicker" style="color:var(--faint);">' + pick('RAW DEV PROMPTS + EN TRANSLATION ON ANTIGRAVITY (GEMINI 4 NEON) · TAILSCALE ADB', 'RAW な実際の開発プロンプト ＋ 英訳（ANTIGRAVITY × GEMINI 4 NEON）') + '</div>' +
             '</div>'
           );
         },
