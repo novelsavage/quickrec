@@ -620,8 +620,8 @@
     .flow-board {
       flex: 1;
       display: grid;
-      grid-template-columns: 330px 332px 1fr;
-      gap: 60px;
+      grid-template-columns: 320px 332px minmax(0, 1fr);
+      gap: 54px;
       align-items: center;
       margin-top: 10px;
     }
@@ -746,24 +746,92 @@
     .flow-targets {
       position: relative;
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
     }
     .flow-target-node {
       background: var(--surface);
       border: 1.5px solid var(--rule);
-      border-radius: 18px;
-      padding: 22px 20px;
-      font-size: 23px;
+      border-radius: 20px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      min-width: 0;
+      transition: transform 260ms cubic-bezier(.22, 1, .36, 1), border-color 220ms ease, background-color 220ms ease, box-shadow 260ms ease;
+    }
+    .flow-target-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: #ffffff;
+      border: 1px solid var(--rule);
+      padding: 8px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(22, 22, 24, 0.06);
+      transition: border-color 220ms ease;
+    }
+    .flow-target-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .flow-target-name {
+      font-size: 21px;
       font-weight: 800;
-      text-align: center;
-      transition: transform 280ms cubic-bezier(.22, 1, .36, 1), border-color 280ms ease, background-color 280ms ease, color 280ms ease;
+      line-height: 1.2;
+      color: var(--ink);
+      transition: color 220ms ease;
+    }
+    .flow-target-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sub);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 220ms ease;
+    }
+    .flow-target-check {
+      margin-left: auto;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid var(--rule);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: transparent;
+      flex-shrink: 0;
+      transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease, transform 220ms ease;
     }
     .flow-target-node.is-hit {
-      border-color: var(--ink);
-      background: var(--ink);
-      color: var(--surface);
+      border-color: var(--green);
+      background: #eaf6ed;
       transform: translateY(-4px);
+      box-shadow: 0 12px 26px rgba(47, 125, 74, 0.14);
+    }
+    .flow-target-node.is-hit .flow-target-name {
+      color: var(--green-ink);
+    }
+    .flow-target-node.is-hit .flow-target-sub {
+      color: var(--green-sub);
+    }
+    .flow-target-node.is-hit .flow-target-icon {
+      border-color: rgba(47, 125, 74, 0.35);
+    }
+    .flow-target-node.is-hit .flow-target-check {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+      transform: scale(1.06);
     }
 
     /* Frame 04: Prototype Mockup */
@@ -842,75 +910,121 @@
       stroke-dashoffset: 0;
     }
 
-    /* Frame 05: Vertical Timeline + Scrollable Dev Chat */
+    /* Frame 05: Sleek Rail Timeline + Modern Antigravity / Gemini 4 Neon Chat */
+    .f05-head-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-shrink: 0;
+    }
+    .f05-model-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1.5px solid var(--rule);
+      box-shadow: 0 6px 20px rgba(22, 22, 24, 0.05);
+      flex-shrink: 0;
+    }
+    .f05-model-tag {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--blue-bg);
+      color: var(--blue-ink);
+    }
     .f05-grid {
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-columns: 410px 1fr;
-      gap: 28px;
-      margin: 18px 0 14px;
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 32px;
+      margin: 18px 0 12px;
       align-items: stretch;
     }
-    .tl-vert {
+    .tl-rail {
+      position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 6px;
       height: 100%;
-      max-height: 645px;
+      max-height: 670px;
+      padding: 4px 0;
     }
-    .tl-vnode {
+    .tl-rail::before {
+      content: "";
+      position: absolute;
+      left: 21px;
+      top: 28px;
+      bottom: 28px;
+      width: 2px;
+      background: var(--rule);
+    }
+    .tl-step {
+      position: relative;
+      z-index: 1;
       width: 100%;
       flex: 1;
       text-align: left;
-      background: var(--surface);
-      border: 1.5px solid var(--rule);
-      border-left: 5px solid var(--ink);
+      background: transparent;
+      border: 1.5px solid transparent;
       border-radius: 16px;
-      padding: 10px 16px;
+      padding: 8px 14px 8px 12px;
       cursor: pointer;
       font-family: var(--font-sans);
       display: flex;
       align-items: center;
       gap: 14px;
-      transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+      transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
     }
-    .tl-vnode:hover {
-      border-color: var(--ink);
+    .tl-step:hover {
+      background: rgba(255, 255, 255, 0.6);
     }
-    .tl-vnode.is-active {
-      background: #fdf2f0;
-      border-color: #ebc2b9;
-      border-left-color: var(--red);
+    .tl-step.is-active {
+      background: var(--surface);
+      border-color: #c6daf7;
+      box-shadow: 0 10px 26px rgba(43, 98, 160, 0.10);
       transform: translateX(4px);
-      box-shadow: 0 8px 20px rgba(227, 38, 38, 0.08);
     }
-    .tl-vdot {
+    .tl-step-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 3px solid var(--faint);
       flex-shrink: 0;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1.5px solid var(--ink);
+      transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+    }
+    .tl-step.is-active .tl-step-dot {
+      background: var(--blue);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px var(--blue);
+      transform: scale(1.1);
+    }
+    .tl-step-ver {
       font-family: var(--font-mono);
-      font-size: 14px;
+      font-size: 12.5px;
       font-weight: 700;
-      color: var(--ink);
-      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+      color: var(--sub);
     }
-    .tl-vnode.is-active .tl-vdot {
-      background: var(--red);
-      border-color: var(--red);
-      color: #ffffff;
+    .tl-step.is-active .tl-step-ver {
+      color: var(--blue);
     }
-    .tl-vtitle {
-      font-size: 19px;
+    .tl-step-title {
+      font-size: 18px;
       font-weight: 800;
       color: var(--ink);
       line-height: 1.25;
+      margin-top: 2px;
     }
-    .tl-vsub {
-      font-size: 13.5px;
+    .tl-step-sub {
+      font-size: 13px;
       color: var(--sub);
       margin-top: 2px;
       white-space: nowrap;
@@ -925,14 +1039,14 @@
       flex-direction: column;
       min-height: 0;
       height: 100%;
-      max-height: 645px;
+      max-height: 670px;
       overflow: hidden;
-      box-shadow: 0 14px 36px rgba(22, 22, 24, 0.05);
+      box-shadow: 0 16px 42px rgba(22, 22, 24, 0.06);
     }
     .chat-head {
       padding: 13px 22px;
       border-bottom: 1px solid var(--rule);
-      background: rgba(238, 236, 228, 0.55);
+      background: #f9f8f4;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -944,51 +1058,53 @@
       min-height: 0;
       overflow-y: auto;
       overscroll-behavior: contain;
-      padding: 20px 26px 28px;
+      padding: 20px 30px 30px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 24px;
       user-select: text;
       scroll-behavior: smooth;
     }
     .chat-scroll::-webkit-scrollbar {
-      width: 9px;
+      width: 8px;
     }
     .chat-scroll::-webkit-scrollbar-track {
       background: transparent;
     }
     .chat-scroll::-webkit-scrollbar-thumb {
-      background: rgba(22, 22, 24, 0.18);
+      background: rgba(22, 22, 24, 0.16);
       border-radius: 999px;
     }
     .chat-scroll::-webkit-scrollbar-thumb:hover {
-      background: rgba(22, 22, 24, 0.34);
+      background: rgba(22, 22, 24, 0.32);
     }
     .chat-group {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      padding: 16px 18px;
-      border-radius: 18px;
-      border: 1.5px solid transparent;
-      background: rgba(245, 244, 239, 0.55);
-      transition: background-color 300ms ease, border-color 300ms ease;
+      gap: 14px;
     }
-    .chat-group.is-highlight {
-      background: rgba(250, 220, 214, 0.25);
-      border-color: rgba(227, 38, 38, 0.35);
-    }
-    .chat-divider {
+    .chat-sep {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 2px;
+    }
+    .chat-sep::before,
+    .chat-sep::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--rule);
+    }
+    .chat-sep-pill {
       font-family: var(--font-mono), var(--font-sans);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--sub);
-      letter-spacing: 0.05em;
-      padding-bottom: 6px;
-      border-bottom: 1px dashed var(--rule);
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      white-space: nowrap;
     }
     .chat-row {
       display: flex;
@@ -1007,48 +1123,73 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      font-weight: 700;
       border: 1.5px solid var(--rule);
-      background: #161618;
-      color: #ffffff;
+      background: #ffffff;
     }
-    .chat-av img {
+    .chat-av.is-gemini {
+      padding: 7px;
+      border-color: #c9daf6;
+      box-shadow: 0 3px 10px rgba(66, 133, 244, 0.15);
+    }
+    .chat-av img,
+    .chat-av svg {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
-    .chat-bubble {
-      padding: 12px 16px;
-      max-width: 82%;
-      font-size: 17.5px;
+    .chat-user-bubble {
+      background: #1a1b1f;
+      color: #ffffff;
+      border-radius: 20px 6px 20px 20px;
+      padding: 13px 18px;
+      max-width: 78%;
+      font-size: 17px;
+      font-weight: 600;
       line-height: 1.52;
+      box-shadow: 0 6px 18px rgba(22, 22, 24, 0.09);
     }
-    .chat-row.is-user .chat-bubble {
-      background: #e9f1fc;
-      border: 1px solid #c6daf7;
-      color: #0e2850;
-      border-radius: 18px 4px 18px 18px;
+    .chat-ai-wrap {
+      max-width: 84%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .chat-ai-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
       font-weight: 700;
+      color: var(--blue);
+      padding-left: 4px;
     }
-    .chat-row.is-ai .chat-bubble {
-      background: #ffffff;
-      border: 1px solid var(--rule);
+    .chat-ai-card {
+      background: #f5f8fe;
+      border: 1px solid #d5e3f8;
       color: var(--ink);
-      border-radius: 4px 18px 18px 18px;
+      border-radius: 6px 20px 20px 20px;
+      padding: 13px 18px;
+      font-size: 16.5px;
+      line-height: 1.54;
+      transition: border-color 280ms ease, box-shadow 280ms ease, background-color 280ms ease;
+    }
+    .chat-group.is-highlight .chat-ai-card {
+      background: #eaf1fd;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(43, 98, 160, 0.12);
     }
     .chat-chip {
-      margin-top: 8px;
+      margin-top: 9px;
       display: inline-block;
       font-family: var(--font-mono), var(--font-sans);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       padding: 3px 10px;
       border-radius: 999px;
-      background: var(--surface-2);
-      color: var(--sub);
+      background: var(--green-bg);
+      color: var(--green-ink);
     }
 
     /* Frame 06: ASR Pipeline & Ideal Voice Input */
@@ -1181,36 +1322,70 @@
       line-height: 1;
     }
 
-    /* Frame 07: 3 Tiny Fixes */
+    /* Frame 07: 3 Tiny Fixes (Tight Alignment & Balanced Height) */
     .fixes-grid {
       flex: 1;
+      min-height: 0;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 28px;
-      align-items: stretch;
-      margin-top: 20px;
+      align-items: center;
+      margin: 14px 0 10px;
     }
     .fix-card {
       background: var(--surface);
       border: 1.5px solid var(--rule);
       border-radius: 26px;
-      padding: 30px;
+      padding: 26px;
+      min-width: 0;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-start;
       gap: 20px;
+      box-shadow: 0 12px 30px rgba(22, 22, 24, 0.04);
     }
     .fix-visual {
-      height: 290px;
+      height: 336px;
+      width: 100%;
+      flex-shrink: 0;
       background: var(--device);
-      border-radius: 20px;
+      border-radius: 18px;
       position: relative;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 20px 22px;
+    }
+    .viz-row-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .viz-row-label {
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .f07-status {
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--sub);
+      letter-spacing: 0.04em;
+      max-width: 1180px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
     }
     @keyframes barHoverAnim {
       0%, 100% { transform: translateY(44px); opacity: 0.45; }
@@ -1218,10 +1393,10 @@
     }
     .mini-overlay-demo {
       position: absolute;
-      left: 24px;
-      right: 24px;
-      bottom: 22px;
-      height: 52px;
+      left: 20px;
+      right: 20px;
+      bottom: 18px;
+      height: 50px;
       border-radius: 999px;
       background: #17171b;
       border: 1px solid rgba(255, 255, 255, 0.25);
@@ -1230,8 +1405,8 @@
       justify-content: space-between;
       padding: 0 18px;
       color: #ffffff;
-      font-family: var(--font-mono);
-      font-size: 15px;
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: 14.5px;
       animation: barHoverAnim 3.4s cubic-bezier(.22, 1, .36, 1) infinite;
     }
 
@@ -1348,7 +1523,8 @@
     .g-icon-plate.is-round {
       border-radius: 50%;
     }
-    .g-node-icon {
+    .g-node-icon,
+    .g-icon-plate svg {
       display: block;
       width: 100%;
       height: 100%;
@@ -1619,6 +1795,75 @@
     }
 
     /* ======================================================================
+       Shared Vector Brand Icons (used cleanly across Slides 03, 05, 08)
+       ====================================================================== */
+    var BRAND_ICONS = {
+      gemini: function (uid) {
+        var id = uid || 'gGemDefault';
+        return (
+          '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+            '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">' +
+              '<stop offset="0%" stop-color="#4285F4"/>' +
+              '<stop offset="55%" stop-color="#9B72CB"/>' +
+              '<stop offset="100%" stop-color="#D96570"/>' +
+            '</linearGradient></defs>' +
+            '<path fill="url(#' + id + ')" d="M12 1.5C12.7 7.6 16.4 11.3 22.5 12c-6.1.7-9.8 4.4-10.5 10.5-.7-6.1-4.4-9.8-10.5-10.5 6.1-.7 9.8-4.4 10.5-10.5Z"/>' +
+          '</svg>'
+        );
+      },
+      chatgpt: function () {
+        return (
+          '<svg viewBox="0 0 24 24" fill="none" stroke="#10A37F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<path d="M12 2.8a4.3 4.3 0 0 1 3.9 2.5 4.3 4.3 0 0 1 4.2 5.4 4.3 4.3 0 0 1-1.9 5.9 4.3 4.3 0 0 1-4.3 4.5 4.3 4.3 0 0 1-5.8-1.4 4.3 4.3 0 0 1-4.2-5.4 4.3 4.3 0 0 1 1.9-5.9A4.3 4.3 0 0 1 12 2.8Z"/>' +
+            '<polygon points="12,8.4 15.2,10.2 15.2,13.8 12,15.6 8.8,13.8 8.8,10.2" stroke-width="1.5"/>' +
+          '</svg>'
+        );
+      },
+      claude: function () {
+        return (
+          '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+            '<path fill="#D97757" d="M12 1.8l1.6 6.8 4.7-5-2.6 6.4 6.5-2.1-5.5 4.1 6.3 2.5-6.7 1 3.7 5.8-5.3-4.3-.7 6.9-1.9-6.6-4.7 5.1 2.4-6.4-6.4 2.3 5.4-4.2-6.3-2.4 6.7-1.1-3.8-5.7 5.4 4.2z"/>' +
+          '</svg>'
+        );
+      },
+      notebooklm: function () {
+        return (
+          '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" aria-hidden="true">' +
+            '<path d="M3 17a9 9 0 0 1 18 0" stroke="#1a73e8" stroke-width="2.1"/>' +
+            '<path d="M6.5 17a5.5 5.5 0 0 1 11 0" stroke="#4285f4" stroke-width="2.1"/>' +
+            '<path d="M10 17a2 2 0 0 1 4 0" stroke="#161618" stroke-width="2.1"/>' +
+            '<line x1="2.5" y1="19.5" x2="21.5" y2="19.5" stroke="#161618" stroke-width="1.8"/>' +
+          '</svg>'
+        );
+      },
+      obsidian: function (uid) {
+        var id = uid || 'gObsDefault';
+        return (
+          '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+            '<defs><linearGradient id="' + id + '" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">' +
+              '<stop offset="0%" stop-color="#A855F7"/>' +
+              '<stop offset="100%" stop-color="#6D28D9"/>' +
+            '</linearGradient></defs>' +
+            '<polygon fill="url(#' + id + ')" points="13,2 20,8 17,21 9,22 4,14 7,6"/>' +
+            '<polygon fill="#C084FC" opacity="0.55" points="13,2 20,8 12,12 7,6"/>' +
+          '</svg>'
+        );
+      },
+      webhook: function () {
+        return (
+          '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<line x1="12" y1="6.5" x2="6.5" y2="17" stroke="#161618"/>' +
+            '<line x1="12" y1="6.5" x2="17.5" y2="17" stroke="#161618"/>' +
+            '<line x1="6.5" y1="17" x2="17.5" y2="17" stroke="#161618"/>' +
+            '<circle cx="12" cy="5.5" r="2.6" fill="#E32626" stroke="none"/>' +
+            '<circle cx="6.2" cy="17.5" r="2.4" fill="#161618" stroke="none"/>' +
+            '<circle cx="17.8" cy="17.5" r="2.4" fill="#161618" stroke="none"/>' +
+          '</svg>'
+        );
+      }
+    };
+
+    /* ======================================================================
        8 Slides Definition
        ====================================================================== */
     var FRAMES = [
@@ -1816,15 +2061,39 @@
                   '</div>' +
                 '</div>' +
 
-                '<div style="position:relative;" data-in style="--d:180ms">' +
+                '<div style="position:relative;min-width:0;" data-in style="--d:180ms">' +
                   '<div class="kicker" style="margin-bottom:14px;">' + pick('STEP 4 · DIRECT AI HANDOFF (NO SHARE SHEET)', 'STEP 4 · OS 共有シートを飛ばして AI へ直行') + '</div>' +
                   '<div class="flow-targets" id="js-f03-targets">' +
-                    '<div class="flow-target-node">Gemini</div>' +
-                    '<div class="flow-target-node">ChatGPT</div>' +
-                    '<div class="flow-target-node">Claude</div>' +
-                    '<div class="flow-target-node">NotebookLM</div>' +
-                    '<div class="flow-target-node">Obsidian</div>' +
-                    '<div class="flow-target-node">Webhook</div>' +
+                    '<div class="flow-target-node">' +
+                      '<div class="flow-target-icon">' + BRAND_ICONS.gemini('f3-gem') + '</div>' +
+                      '<div style="min-width:0;"><div class="flow-target-name">Gemini</div><div class="flow-target-sub">' + pick('Direct Intent', 'アプリ直送り') + '</div></div>' +
+                      '<span class="flow-target-check">✓</span>' +
+                    '</div>' +
+                    '<div class="flow-target-node">' +
+                      '<div class="flow-target-icon">' + BRAND_ICONS.chatgpt() + '</div>' +
+                      '<div style="min-width:0;"><div class="flow-target-name">ChatGPT</div><div class="flow-target-sub">' + pick('Direct Prompt', 'プロンプト送信') + '</div></div>' +
+                      '<span class="flow-target-check">✓</span>' +
+                    '</div>' +
+                    '<div class="flow-target-node">' +
+                      '<div class="flow-target-icon">' + BRAND_ICONS.claude() + '</div>' +
+                      '<div style="min-width:0;"><div class="flow-target-name">Claude</div><div class="flow-target-sub">' + pick('Deep Thinking', '思考・コード相談') + '</div></div>' +
+                      '<span class="flow-target-check">✓</span>' +
+                    '</div>' +
+                    '<div class="flow-target-node">' +
+                      '<div class="flow-target-icon">' + BRAND_ICONS.notebooklm() + '</div>' +
+                      '<div style="min-width:0;"><div class="flow-target-name">NotebookLM</div><div class="flow-target-sub">' + pick('Audio Source', '音声ソース化') + '</div></div>' +
+                      '<span class="flow-target-check">✓</span>' +
+                    '</div>' +
+                    '<div class="flow-target-node">' +
+                      '<div class="flow-target-icon">' + BRAND_ICONS.obsidian('f3-obs') + '</div>' +
+                      '<div style="min-width:0;"><div class="flow-target-name">Obsidian</div><div class="flow-target-sub">' + pick('Vault Note', 'Markdown 保存') + '</div></div>' +
+                      '<span class="flow-target-check">✓</span>' +
+                    '</div>' +
+                    '<div class="flow-target-node">' +
+                      '<div class="flow-target-icon">' + BRAND_ICONS.webhook() + '</div>' +
+                      '<div style="min-width:0;"><div class="flow-target-name">Webhook</div><div class="flow-target-sub">' + pick('Custom API / MCP', 'Calendar / MCP 連携') + '</div></div>' +
+                      '<span class="flow-target-check">✓</span>' +
+                    '</div>' +
                   '</div>' +
                 '</div>' +
               '</div>' +
@@ -1985,11 +2254,11 @@
       {
         id: 'f05',
         num: '05',
-        title: { en: 'AI Workflow: Real Dev Log', ja: 'AI 駆動開発：実際のやり取り' },
-        sub: { en: '6 live iterations in 1 day with Google Antigravity + Tailscale ADB.', ja: 'Google Antigravity × Tailscale 無線デバッグでの 6 段階の対話と改善' },
+        title: { en: 'Antigravity × Gemini 4 Neon', ja: 'Antigravity × Gemini 4 Neon の開発ログ' },
+        sub: { en: '6 live iterations in 1 day over Tailscale wireless ADB.', ja: 'Google Antigravity 上で Gemini 4 Neon を使い 1 日 6 回回した実開発' },
         note: {
-          en: 'Scroll the right pane or click any milestone on the left to inspect the actual conversation between me and the coding agent across 6 iterations in one day.',
-          ja: '右側の実際のチャットログをスクロールして、v0.1 から v0.6 まで 1 日 6 回回したリアルタイムのやり取りと改善プロセスをそのまま確認できます。'
+          en: 'Built inside Google Antigravity using Gemini 4 Neon. Scroll the chat log on the right or click any version on the left rail to trace all 6 iterations over Tailscale wireless ADB.',
+          ja: 'Google Antigravity から Gemini 4 Neon を呼び出して開発。右側の実際のやり取りをスクロールして、v0.1 から v0.6 まで 1 日 6 回のリアルタイム改善ループを確認できます。'
         },
         getSteps: function () {
           return [
@@ -1999,11 +2268,11 @@
               title: pick('Core Capture Prototype', '録音＋物理キー基盤'),
               sub: pick('Assistant hook + Accessibility + Webhook', '電源長押し連携・キー学習・Webhook'),
               user: pick(
-                'Typing tasks or time-clock entries is a hassle. I want to press Power or Essential Key on my Nothing Phone (3a) to record instantly and send audio to any AI agent.',
+                'Typing tasks or time-clock entries is a hassle. Using Gemini 4 Neon in Antigravity, let’s build an Android app that records on Power or Essential Key press and hands off to any AI.',
                 '「打刻とか浮かんできたタスクをメモアプリ開いて打つの面倒。Nothing Phone (3a) の電源長押しやエッセンシャルキーで録音だけして、いろんな AI に渡したい」'
               ),
               ai: pick(
-                'Built the QuickRec Kotlin prototype: foreground .m4a recording, default Assistant hook, AccessibilityService key learning, and Webhook POST.',
+                'Scaffolded QuickRec in Kotlin on Gemini 4 Neon: foreground .m4a recording, default Assistant hook, AccessibilityService key learning, and Webhook POST.',
                 'QuickRec プロトタイプを構築。フォアグラウンド .m4a 録音、標準アシスタント起動、キー学習 AccessibilityService、Webhook POST を実装しました。'
               ),
               chip: pick('v0.1 · Core Capture & Hardware Keys', 'v0.1 · 録音基盤・キー学習サービス')
@@ -2014,11 +2283,11 @@
               title: pick('Nothing UI + Live BT Mic', 'Nothing UI ＋ マイク切替'),
               sub: pick('Minimal black UI & AudioDeviceCallback', '極限の引き算 UI・Bluetooth 実測判定'),
               user: pick(
-                'The UI is still too cluttered—make it ultra-simple like Nothing OS. Also show me clearly whether my Bluetooth earbuds or phone mic is actually recording, like Discord.',
+                'The UI is too cluttered—make it ultra-simple like Nothing OS. Also show clearly whether my Bluetooth earbuds or phone mic is actually recording, like Discord.',
                 '「UI がごちゃごちゃしすぎているので Nothing 標準みたいに超シンプルにしたい。BT イヤホン繋がってても、どのマイクで録音してるか Discord みたいに見て切り替えたい」'
               ),
               ai: pick(
-                'Iterated 3 HTML mockups first, then ported the cleanest pure-black Nothing UI to Compose with a 1-row Bluetooth / Built-in mic switcher verified by routedDevice.',
+                'Prototyped 3 HTML mockups first, then ported the cleanest pure-black Nothing UI to Compose with a 1-row Bluetooth / Built-in mic switcher verified by routedDevice.',
                 'HTML で 3 案比較した最小の純黒 UI を Jetpack Compose へ移植。AudioDeviceCallback ＋ routedDevice 実測で Bluetooth / 本体マイクを 1 タップ切替にしました。'
               ),
               chip: pick('v0.2 · Pure Black UI & Live Mic Switcher', 'v0.2 · 純黒ミニマル UI ＋ マイク実測切替')
@@ -2086,23 +2355,34 @@
           ];
         },
         render: function () {
-          var h = pair('<span class="hl hl-blue">Real AI chat</span> → 6 iterations in 1 day.', '実際のやり取りで回した <span class="hl hl-blue">6 段階の改善。</span>');
+          var h = pair('Built with Antigravity &amp; <span class="hl hl-blue">Gemini 4 Neon.</span>', 'Antigravity × <span class="hl hl-blue">Gemini 4 Neon</span> で 6 回改善。');
           var steps = this.getSteps();
           return (
             '<div class="frame-pad">' +
-              '<div>' +
-                '<div class="kicker" data-in style="--d:0ms">' + pick('04 / AI WORKFLOW · SCROLLABLE DEV LOG (ANTIGRAVITY × TAILSCALE ADB)', '04 / AI 駆動開発 · スクロールで読める実際の開発ログ') + '</div>' +
-                '<h2 class="headline" style="font-size:66px;" data-in style="--d:50ms">' + h.main + '</h2>' +
+              '<div class="f05-head-row">' +
+                '<div style="min-width:0;">' +
+                  '<div class="kicker" data-in style="--d:0ms">' + pick('04 / AI WORKFLOW · ANTIGRAVITY × GEMINI 4 NEON', '04 / AI 駆動開発 · ANTIGRAVITY × GEMINI 4 NEON') + '</div>' +
+                  '<h2 class="headline" style="font-size:52px;white-space:nowrap;" data-in style="--d:50ms">' + h.main + '</h2>' +
+                '</div>' +
+                '<div class="f05-model-pill" data-in style="--d:80ms">' +
+                  '<span style="width:24px;height:24px;display:inline-flex;">' + BRAND_ICONS.gemini('f5-pill-gem') + '</span>' +
+                  '<span style="font-size:17px;font-weight:800;color:var(--ink);">Antigravity</span>' +
+                  '<span class="f05-model-tag">Gemini 4 Neon</span>' +
+                  '<span style="display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:12.5px;font-weight:700;color:var(--green-ink);">' +
+                    '<span style="width:8px;height:8px;border-radius:50%;background:var(--green);"></span>Tailscale ADB' +
+                  '</span>' +
+                '</div>' +
               '</div>' +
               '<div class="f05-grid">' +
-                '<div class="tl-vert" id="js-tl-vert" data-in style="--d:90ms">' +
+                '<div class="tl-rail" id="js-tl-rail" data-in style="--d:90ms">' +
                   steps.map(function (st, idx) {
                     return (
-                      '<button type="button" class="tl-vnode' + (idx === 0 ? ' is-active' : '') + '" data-tl="' + idx + '">' +
-                        '<span class="tl-vdot">' + st.v + '</span>' +
+                      '<button type="button" class="tl-step' + (idx === 0 ? ' is-active' : '') + '" data-tl="' + idx + '">' +
+                        '<span class="tl-step-dot"></span>' +
                         '<div style="min-width:0;flex:1;">' +
-                          '<div class="tl-vtitle">' + st.title + '</div>' +
-                          '<div class="tl-vsub">' + st.time + ' · ' + st.sub + '</div>' +
+                          '<div class="tl-step-ver">' + st.v + ' · ' + st.time + '</div>' +
+                          '<div class="tl-step-title">' + st.title + '</div>' +
+                          '<div class="tl-step-sub">' + st.sub + '</div>' +
                         '</div>' +
                       '</button>'
                     );
@@ -2111,11 +2391,13 @@
                 '<div class="chat-window" data-in style="--d:140ms">' +
                   '<div class="chat-head">' +
                     '<div style="display:flex;align-items:center;gap:10px;">' +
-                      '<span style="width:10px;height:10px;border-radius:50%;background:var(--green);"></span>' +
-                      '<span class="mono" style="font-size:14px;font-weight:700;color:var(--ink);">' + pick('ANTIGRAVITY DEV THREAD · 2026-12-08', 'ANTIGRAVITY 実装チャット履歴 · 2026.12.08') + '</span>' +
+                      '<span style="width:20px;height:20px;display:inline-flex;">' + BRAND_ICONS.gemini('f5-head-gem') + '</span>' +
+                      '<span style="font-size:15px;font-weight:800;color:var(--ink);">Antigravity</span>' +
+                      '<span class="f05-model-tag" style="font-size:12px;padding:3px 9px;">Gemini 4 Neon</span>' +
+                      '<span class="mono" style="font-size:12.5px;color:var(--sub);">· 2026.12.08</span>' +
                     '</div>' +
                     '<div style="display:flex;align-items:center;gap:10px;">' +
-                      '<span class="mono" style="font-size:12px;color:var(--sub);">' + pick('Scroll freely ↕', '自由にスクロールできます ↕') + '</span>' +
+                      '<span class="mono" style="font-size:12px;color:var(--sub);">' + pick('Scroll ↕', 'スクロール可 ↕') + '</span>' +
                       '<button type="button" class="pill-link" style="padding:5px 14px;font-size:13px;" id="js-chat-tour">' + pick('↻ Auto Scroll', '↻ 自動スクロール再生') + '</button>' +
                     '</div>' +
                   '</div>' +
@@ -2123,19 +2405,21 @@
                     steps.map(function (st, idx) {
                       return (
                         '<div class="chat-group" data-chat-ver="' + idx + '">' +
-                          '<div class="chat-divider">' +
-                            '<span>' + st.v + ' · ' + st.title + '</span>' +
-                            '<span>' + st.time + '</span>' +
+                          '<div class="chat-sep">' +
+                            '<span class="chat-sep-pill">' + st.v + ' · ' + st.time + ' · ' + st.title + '</span>' +
                           '</div>' +
                           '<div class="chat-row is-user">' +
                             '<div class="chat-av"><img src="assets/mori-icon.jpg" alt="Mori" /></div>' +
-                            '<div class="chat-bubble">' + st.user + '</div>' +
+                            '<div class="chat-user-bubble">' + st.user + '</div>' +
                           '</div>' +
                           '<div class="chat-row is-ai">' +
-                            '<div class="chat-av">AG</div>' +
-                            '<div class="chat-bubble">' +
-                              '<div>' + st.ai + '</div>' +
-                              '<span class="chat-chip">' + st.chip + '</span>' +
+                            '<div class="chat-av is-gemini">' + BRAND_ICONS.gemini('f5-msg-gem-' + idx) + '</div>' +
+                            '<div class="chat-ai-wrap">' +
+                              '<div class="chat-ai-meta">Gemini 4 Neon · Antigravity</div>' +
+                              '<div class="chat-ai-card">' +
+                                '<div>' + st.ai + '</div>' +
+                                '<span class="chat-chip">✓ ' + st.chip + '</span>' +
+                              '</div>' +
                             '</div>' +
                           '</div>' +
                         '</div>'
@@ -2144,12 +2428,12 @@
                   '</div>' +
                 '</div>' +
               '</div>' +
-              '<div class="kicker" style="color:var(--faint);">' + pick('CLICK A VERSION OR SCROLL LOG · TAILSCALE WIRELESS ADB REAL DEVICE LOOP', '左のバージョンをクリック、または右の実際のやり取りをスクロールして閲覧できます') + '</div>' +
+              '<div class="kicker" style="color:var(--faint);">' + pick('ACTUAL DEV CHAT ON ANTIGRAVITY (GEMINI 4 NEON) · TAILSCALE WIRELESS ADB', 'ANTIGRAVITY × GEMINI 4 NEON の実開発チャット履歴（左リスト選択・右スクロール対応）') + '</div>' +
             '</div>'
           );
         },
         mount: function (el) {
-          var nodes = el.querySelectorAll('.tl-vnode[data-tl]');
+          var nodes = el.querySelectorAll('.tl-step[data-tl]');
           var scrollBox = el.querySelector('#js-chat-scroll');
           var groups = el.querySelectorAll('.chat-group[data-chat-ver]');
           var tourBtn = el.querySelector('#js-chat-tour');
@@ -2351,55 +2635,59 @@
             '<div class="frame-pad">' +
               '<div>' +
                 '<div class="kicker" data-in style="--d:0ms">' + pick('06 / TEST &amp; IMPROVEMENT #2 · HARDWARE FEEL', '06 / 検証と改善 #2 · 触り心地の改修') + '</div>' +
-                '<h2 class="headline" style="font-size:76px;" data-in style="--d:50ms">' + h.main + '</h2>' +
+                '<h2 class="headline" style="font-size:68px;" data-in style="--d:50ms">' + h.main + '</h2>' +
               '</div>' +
               '<div class="fixes-grid">' +
                 '<div class="fix-card" data-in style="--d:100ms">' +
                   '<div class="fix-visual">' +
-                    '<div style="position:absolute;top:24px;left:24px;right:24px;bottom:84px;border:1px dashed rgba(255,255,255,0.2);border-radius:14px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.45);font-family:JetBrains Mono, Noto Sans JP, sans-serif;font-size:15px;">' + pick('User\'s active app stays here', '開いているアプリがそのまま残る') + '</div>' +
+                    '<div style="position:absolute;top:20px;left:20px;right:20px;bottom:86px;border:1px dashed rgba(255,255,255,0.22);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;color:rgba(255,255,255,0.52);font-family:JetBrains Mono, Noto Sans JP, sans-serif;font-size:13.5px;text-align:center;">' +
+                      '<div>' + pick('User\'s active app stays here', '開いているアプリがそのまま残る') + '</div>' +
+                      '<div style="width:72%;height:5px;border-radius:99px;background:rgba(255,255,255,0.12);"></div>' +
+                      '<div style="width:52%;height:5px;border-radius:99px;background:rgba(255,255,255,0.09);"></div>' +
+                    '</div>' +
                     '<div class="mini-overlay-demo"><span>● 00:04</span><span>Reazon</span><span style="color:#E32626;">■ ' + pick('Done', '完了') + '</span></div>' +
                   '</div>' +
                   '<div>' +
-                    '<div class="kicker is-red">' + pick('V0.4 · ISOLATED TASK', 'V0.4 · タスク完全分離') + '</div>' +
-                    '<div style="font-size:25px;font-weight:800;margin-top:6px;">' + pick('No Main App Flash', '本体アプリを出さずに録音') + '</div>' +
-                    '<div style="font-size:18px;color:var(--sub);margin-top:4px;">' + pick('taskAffinity="" + singleInstance keeps Essential Key crisp like Power.', 'taskAffinity="" ＋ singleInstance で電源長押しと同等に極小バーだけ起動。') + '</div>' +
+                    '<div class="kicker is-red" style="font-size:15px;">' + pick('V0.4 · ISOLATED TASK', 'V0.4 · タスク完全分離') + '</div>' +
+                    '<div style="font-size:24px;font-weight:800;margin-top:6px;">' + pick('No Main App Flash', '本体アプリを出さずに録音') + '</div>' +
+                    '<div style="font-size:17px;color:var(--sub);margin-top:6px;line-height:1.45;min-height:54px;">' + pick('taskAffinity="" + singleInstance keeps Essential Key crisp like Power.', 'taskAffinity="" ＋ singleInstance で電源長押しと同等に極小バーだけ起動。') + '</div>' +
                   '</div>' +
                 '</div>' +
 
                 '<div class="fix-card" data-in style="--d:160ms">' +
-                  '<div class="fix-visual" style="gap:14px;">' +
-                    '<div style="width:100%;display:flex;justify-content:space-between;font-family:JetBrains Mono, Noto Sans JP, sans-serif;font-size:13px;color:rgba(255,255,255,0.55);">' +
-                      '<span>' + pick('BEFORE v0.4 (Over-sensitive)', '改善前 v0.4（息や環境音で張り付く）') + '</span>' +
-                      '<span id="js-v04-pct">0%</span>' +
+                  '<div class="fix-visual" style="gap:12px;justify-content:center;">' +
+                    '<div class="viz-row-head" style="color:rgba(255,255,255,0.62);">' +
+                      '<span class="viz-row-label">' + pick('BEFORE v0.4 (Over-sensitive)', '改善前 v0.4（息・雑音に過剰反応）') + '</span>' +
+                      '<span id="js-v04-pct" style="flex-shrink:0;">0%</span>' +
                     '</div>' +
-                    '<canvas id="js-viz-before" width="420" height="72" style="width:100%;height:72px;"></canvas>' +
-                    '<div style="width:100%;height:1px;background:rgba(255,255,255,0.14);"></div>' +
-                    '<div style="width:100%;display:flex;justify-content:space-between;font-family:JetBrains Mono, Noto Sans JP, sans-serif;font-size:13px;color:#69DB7C;">' +
-                      '<span>' + pick('AFTER · Open WebUI ^1.45 × LiveKit × Pipecat', '改善後 · Open WebUI ^1.45 × LiveKit × Pipecat') + '</span>' +
-                      '<span id="js-hyb-pct">0%</span>' +
+                    '<canvas id="js-viz-before" width="380" height="72" style="width:100%;height:72px;display:block;"></canvas>' +
+                    '<div style="width:100%;height:1px;background:rgba(255,255,255,0.16);flex-shrink:0;"></div>' +
+                    '<div class="viz-row-head" style="color:#69DB7C;">' +
+                      '<span class="viz-row-label">' + pick('AFTER · Open WebUI × LiveKit × Pipecat', '改善後 · Open WebUI × LiveKit × Pipecat') + '</span>' +
+                      '<span id="js-hyb-pct" style="flex-shrink:0;">0%</span>' +
                     '</div>' +
-                    '<canvas id="js-viz-after" width="420" height="72" style="width:100%;height:72px;"></canvas>' +
+                    '<canvas id="js-viz-after" width="380" height="72" style="width:100%;height:72px;display:block;"></canvas>' +
                   '</div>' +
                   '<div>' +
-                    '<div class="kicker" style="color:var(--blue);">' + pick('V0.5 · OSS HYBRID METER', 'V0.5 · OSS ハイブリッド波形') + '</div>' +
-                    '<div style="font-size:25px;font-weight:800;margin-top:6px;">' + pick('Natural Dynamic Range', '自然な抑揚・ノイズ抑制') + '</div>' +
-                    '<div style="font-size:18px;color:var(--sub);margin-top:4px;">' + pick('Breath stays quiet; voice expands smoothly and drops fast.', '呼吸や周囲の雑音は抑え、小声〜強調まで滑らかに反応。') + '</div>' +
+                    '<div class="kicker" style="color:var(--blue);font-size:15px;">' + pick('V0.5 · OSS HYBRID METER', 'V0.5 · OSS ハイブリッド波形') + '</div>' +
+                    '<div style="font-size:24px;font-weight:800;margin-top:6px;">' + pick('Natural Dynamic Range', '自然な抑揚・ノイズ抑制') + '</div>' +
+                    '<div style="font-size:17px;color:var(--sub);margin-top:6px;line-height:1.45;min-height:54px;">' + pick('Breath stays quiet; voice expands smoothly and drops fast.', '呼吸や雑音は抑え、声の大きさに応じて滑らかに伸縮して収束。') + '</div>' +
                   '</div>' +
                 '</div>' +
 
                 '<div class="fix-card" data-in style="--d:220ms">' +
-                  '<div class="fix-visual" style="gap:18px;">' +
-                    '<img class="app-icon-img" data-k="app-icon" src="assets/app-icon.png" width="168" height="168" alt="Phone 3a Flat Icon" />' +
-                    '<div class="mono" style="font-size:15px;color:rgba(255,255,255,0.68);">' + pick('Power 9.2% · Essential 6.2% · Outline Top', '電源 9.2% · Essential 6.2% · 輪郭線前面') + '</div>' +
+                  '<div class="fix-visual" style="gap:16px;">' +
+                    '<img class="app-icon-img" data-k="app-icon" src="assets/app-icon.png" width="184" height="184" alt="Phone 3a Flat Icon" style="box-shadow:0 0 0 1.5px rgba(255,255,255,0.16),0 18px 40px rgba(0,0,0,0.45);" />' +
+                    '<div class="mono" style="font-size:13.5px;color:rgba(255,255,255,0.72);white-space:nowrap;">' + pick('Power 9.2% · Essential 6.2% · Outline Top', '電源 9.2% · Essential 6.2% · 輪郭線前面') + '</div>' +
                   '</div>' +
                   '<div>' +
-                    '<div class="kicker" style="color:var(--green);">' + pick('V0.6 · FLAT HARDWARE ICON', 'V0.6 · 実寸比フラットアイコン') + '</div>' +
-                    '<div style="font-size:25px;font-weight:800;margin-top:6px;">' + pick('True Phone (3a) Ratio', 'Phone (3a) 忠実比率') + '</div>' +
-                    '<div style="font-size:18px;color:var(--sub);margin-top:4px;">' + pick('Outline layer sits cleanly above protruding glossy/matte keys.', '側面実測比でキーを配置し、端末輪郭線を前面に描画。') + '</div>' +
+                    '<div class="kicker" style="color:var(--green);font-size:15px;">' + pick('V0.6 · FLAT HARDWARE ICON', 'V0.6 · 実寸比フラットアイコン') + '</div>' +
+                    '<div style="font-size:24px;font-weight:800;margin-top:6px;">' + pick('True Phone (3a) Ratio', 'Phone (3a) 忠実比率') + '</div>' +
+                    '<div style="font-size:17px;color:var(--sub);margin-top:6px;line-height:1.45;min-height:54px;">' + pick('Outline layer sits cleanly above protruding glossy/matte keys.', '側面実測比でキーを配置し、端末輪郭線をボタン前面に描画。') + '</div>' +
                   '</div>' +
                 '</div>' +
               '</div>' +
-              '<div class="kicker" style="color:var(--sub);">' + pick('STATUS: SELF-TESTED ON NOTHING PHONE (3A) + 17/17 UNIT TESTS PASSING · NEXT: CLASSROOM USER TEST (ONE TEST)', '現在：NOTHING PHONE (3A) 実機確認 ＋ テスト 17/17 通過 · 次：クラスでの他者テスト（ONE TEST）') + '</div>' +
+              '<div class="f07-status">' + pick('STATUS: SELF-TESTED ON NOTHING PHONE (3A) + 17/17 TESTS PASSING · NEXT: CLASSROOM TEST', '現在：NOTHING PHONE (3A) 実機確認 ＋ テスト 17/17 通過 · 次：クラスでの他者テスト（ONE TEST）') + '</div>' +
             '</div>'
           );
         },
@@ -2441,14 +2729,11 @@
           ja: 'グラフ上のアイコンはホバーやドラッグで動かせます。録音・マイク切替・日本語オフライン認識・AI 直行送信までが端末ローカル実動作で、メーカー固定の物理キーを好きな AI・業務ツール・ローカル LLM へ接続できる将来像を示します。'
         },
         getGraphNodes: function () {
-          var geminiSvg = '<svg class="g-node-icon" viewBox="0 0 24 24"><defs><linearGradient id="gGem" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#4285F4"/><stop offset="55%" stop-color="#9B72CB"/><stop offset="100%" stop-color="#D96570"/></linearGradient></defs><path fill="url(#gGem)" d="M12 1.5C12.7 7.6 16.4 11.3 22.5 12c-6.1.7-9.8 4.4-10.5 10.5-.7-6.1-4.4-9.8-10.5-10.5 6.1-.7 9.8-4.4 10.5-10.5Z"/></svg>';
-          var gptSvg = '<svg class="g-node-icon" viewBox="0 0 24 24" fill="none" stroke="#10A37F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l7 4M12 12l-7 4M5 8l7 4 7-4"/></svg>';
-          var claudeSvg = '<svg class="g-node-icon" viewBox="0 0 24 24"><path fill="#D97757" d="M12 2l2.1 6.7 6.5-2.6-3.9 5.9 5.5 4.2-6.9-.6.7 6.9-4-5.7-4 5.7.7-6.9-6.9.6 5.5-4.2-3.9-5.9 6.5 2.6z"/></svg>';
           return [
-            { id: 'gemini', layer: 'ai', x: 495, y: 180, parent: 'hub', title: 'Gemini', sub: pick('Direct Intent', 'アプリ直送り'), svg: geminiSvg },
+            { id: 'gemini', layer: 'ai', x: 495, y: 180, parent: 'hub', title: 'Gemini', sub: pick('Direct Intent', 'アプリ直送り'), svg: BRAND_ICONS.gemini('f8-gem') },
             { id: 'muse', layer: 'ai', x: 836, y: 108, parent: 'hub', title: 'Muse', sub: pick('Personal AI', '常駐 AI'), icon: 'assets/icons/muse.png' },
-            { id: 'chatgpt', layer: 'ai', x: 1177, y: 180, parent: 'hub', title: 'ChatGPT', sub: pick('Voice & Prompt', 'プロンプト直送り'), svg: gptSvg },
-            { id: 'claude', layer: 'ai', x: 495, y: 410, parent: 'hub', title: 'Claude', sub: pick('Thinking & Code', '思考・開発メモ'), svg: claudeSvg },
+            { id: 'chatgpt', layer: 'ai', x: 1177, y: 180, parent: 'hub', title: 'ChatGPT', sub: pick('Voice & Prompt', 'プロンプト直送り'), svg: BRAND_ICONS.chatgpt() },
+            { id: 'claude', layer: 'ai', x: 495, y: 410, parent: 'hub', title: 'Claude', sub: pick('Thinking & Code', '思考・開発メモ'), svg: BRAND_ICONS.claude() },
             { id: 'dots', layer: 'ai', x: 836, y: 482, parent: 'hub', title: 'Dots', sub: pick('Workflow Agent', '自動化エージェント'), icon: 'assets/icons/dots.png' },
             { id: 'hermes', layer: 'ai', x: 1177, y: 410, parent: 'hub', title: 'Hermes', sub: pick('MCP Dispatcher', 'マルチ連携'), icon: 'assets/icons/hermes.png' },
 
