@@ -30,6 +30,14 @@
       --green: #2f7d4a;
       --green-bg: #d8ecd9;
       --green-ink: #114325;
+      --green-sub: #3d664c;
+
+      --blue-sub: #3d5985;
+
+      --purple: #8a4f9e;
+      --purple-bg: #ecddf5;
+      --purple-ink: #3b1550;
+      --purple-sub: #654478;
 
       --device: #0a0a0c;
       --device-edge: #24242a;
@@ -608,14 +616,14 @@
       animation: rippleExpand 1.1s cubic-bezier(.16, 1, .3, 1) forwards;
     }
 
-    /* Frame 03: Live Interactive Flow */
+    /* Frame 03: Live Interactive Flow (Phone 3a Proportions) */
     .flow-board {
       flex: 1;
       display: grid;
-      grid-template-columns: 320px 640px 520px;
-      gap: 36px;
+      grid-template-columns: 330px 332px 1fr;
+      gap: 60px;
       align-items: center;
-      margin-top: 24px;
+      margin-top: 10px;
     }
     .flow-trigger-card {
       background: var(--surface);
@@ -634,55 +642,100 @@
       box-shadow: 0 0 0 6px rgba(227, 38, 38, 0.12);
     }
     .flow-phone {
-      background: var(--device);
-      border-radius: 36px;
-      height: 490px;
-      border: 2px solid #26262e;
       position: relative;
+      width: 312px;
+      height: 616px;
+      margin: 0 auto;
+      border-radius: 42px;
+      background: #0e0e11;
+      padding: 12px;
+      border: 2.5px solid #35353e;
+      box-shadow: 0 28px 70px rgba(10, 10, 12, 0.24);
+      overflow: visible;
+    }
+    .flow-phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 31px;
+      background: #141418;
       overflow: hidden;
-      padding: 28px;
+      padding: 16px 14px 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       color: #ffffff;
-      box-shadow: 0 24px 60px rgba(10, 10, 12, 0.2);
+    }
+    .flow-statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.65);
+      padding: 0 6px;
+    }
+    .hw-btn-essential {
+      transition: transform 140ms cubic-bezier(.22, 1, .36, 1), box-shadow 180ms ease, background-color 140ms ease;
+    }
+    .hw-btn-essential.is-pressed {
+      transform: translateX(-3px);
+      background: #ff4747;
+      box-shadow: 0 0 26px rgba(227, 38, 38, 0.95);
     }
     .flow-bg-app {
-      border: 1px dashed rgba(255, 255, 255, 0.16);
-      border-radius: 18px;
-      padding: 18px 22px;
-      color: rgba(255, 255, 255, 0.45);
-      font-family: var(--font-mono);
-      font-size: 16px;
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      padding: 14px;
+      color: rgba(255, 255, 255, 0.48);
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: 12.5px;
+      line-height: 1.5;
+      background: rgba(255, 255, 255, 0.02);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .flow-bg-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      opacity: 0.22;
+    }
+    .flow-bg-lines span {
+      display: block;
+      height: 6px;
+      border-radius: 999px;
+      background: #ffffff;
     }
     .flow-stt-box {
-      background: #141418;
+      background: #1b1b21;
       border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 20px;
-      padding: 20px 24px;
-      min-height: 122px;
+      border-radius: 18px;
+      padding: 14px 16px;
+      min-height: 144px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       gap: 8px;
-      opacity: 0.25;
+      opacity: 0.26;
       transform: translateY(10px);
       transition: opacity 320ms ease, transform 320ms ease, border-color 320ms ease;
     }
     .flow-stt-box.is-ready {
       opacity: 1;
       transform: translateY(0);
-      border-color: rgba(47, 125, 74, 0.8);
+      border-color: rgba(47, 125, 74, 0.85);
     }
     .flow-bar {
-      background: #141416;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: #0d0d10;
+      border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 999px;
-      padding: 12px 18px;
+      padding: 9px 11px;
       display: flex;
       align-items: center;
-      gap: 14px;
-      transform: translateY(36px);
+      gap: 8px;
+      transform: translateY(28px);
       opacity: 0;
       transition: transform 420ms cubic-bezier(.22, 1, .36, 1), opacity 320ms ease;
     }
@@ -789,104 +842,279 @@
       stroke-dashoffset: 0;
     }
 
-    /* Frame 05: 6 Iterations Timeline */
-    .tl-wrap {
+    /* Frame 05: Vertical Timeline + Scrollable Dev Chat */
+    .f05-grid {
       flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 44px;
-    }
-    .tl-track {
-      position: relative;
+      min-height: 0;
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 18px;
-      padding-top: 26px;
+      grid-template-columns: 410px 1fr;
+      gap: 28px;
+      margin: 18px 0 14px;
+      align-items: stretch;
     }
-    .tl-line-bg {
-      position: absolute;
-      left: 7%;
-      right: 7%;
-      top: 50px;
-      height: 4px;
-      background: var(--rule);
-      border-radius: 4px;
-    }
-    .tl-line-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--red);
-      border-radius: 4px;
-      transition: width 900ms cubic-bezier(.22, 1, .36, 1);
-    }
-    .tl-node {
-      position: relative;
-      z-index: 2;
-      background: transparent;
-      border: none;
-      cursor: pointer;
+    .tl-vert {
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      height: 100%;
+      max-height: 645px;
+    }
+    .tl-vnode {
+      width: 100%;
+      flex: 1;
+      text-align: left;
+      background: var(--surface);
+      border: 1.5px solid var(--rule);
+      border-left: 5px solid var(--ink);
+      border-radius: 16px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      display: flex;
       align-items: center;
       gap: 14px;
-      padding: 0;
-      font-family: var(--font-sans);
+      transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
     }
-    .tl-dot {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: var(--surface);
-      border: 3px solid var(--ink);
+    .tl-vnode:hover {
+      border-color: var(--ink);
+    }
+    .tl-vnode.is-active {
+      background: #fdf2f0;
+      border-color: #ebc2b9;
+      border-left-color: var(--red);
+      transform: translateX(4px);
+      box-shadow: 0 8px 20px rgba(227, 38, 38, 0.08);
+    }
+    .tl-vdot {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--ink);
       font-family: var(--font-mono);
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--ink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 200ms ease, background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
     }
-    .tl-node.is-active .tl-dot {
+    .tl-vnode.is-active .tl-vdot {
       background: var(--red);
       border-color: var(--red);
       color: #ffffff;
-      transform: scale(1.18);
-      box-shadow: 0 0 0 8px rgba(227, 38, 38, 0.14);
     }
-    .tl-title {
-      font-size: 21px;
+    .tl-vtitle {
+      font-size: 19px;
       font-weight: 800;
       color: var(--ink);
-      text-align: center;
+      line-height: 1.25;
     }
-    .tl-detail-card {
+    .tl-vsub {
+      font-size: 13.5px;
+      color: var(--sub);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-window {
       background: var(--surface);
       border: 1.5px solid var(--rule);
       border-radius: 24px;
-      padding: 32px 38px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      height: 100%;
+      max-height: 645px;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(22, 22, 24, 0.05);
+    }
+    .chat-head {
+      padding: 13px 22px;
+      border-bottom: 1px solid var(--rule);
+      background: rgba(238, 236, 228, 0.55);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 32px;
-      min-height: 148px;
+      gap: 16px;
+      flex-shrink: 0;
     }
-
-    /* Frame 06: ASR Breakthrough */
-    .asr-compare {
+    .chat-scroll {
       flex: 1;
-      display: grid;
-      grid-template-columns: 1fr 110px 1.15fr;
-      gap: 28px;
-      align-items: center;
-    }
-    .asr-card {
-      border-radius: 28px;
-      padding: 38px 40px;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 20px 26px 28px;
       display: flex;
       flex-direction: column;
       gap: 20px;
+      user-select: text;
+      scroll-behavior: smooth;
+    }
+    .chat-scroll::-webkit-scrollbar {
+      width: 9px;
+    }
+    .chat-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background: rgba(22, 22, 24, 0.18);
+      border-radius: 999px;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(22, 22, 24, 0.34);
+    }
+    .chat-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      border: 1.5px solid transparent;
+      background: rgba(245, 244, 239, 0.55);
+      transition: background-color 300ms ease, border-color 300ms ease;
+    }
+    .chat-group.is-highlight {
+      background: rgba(250, 220, 214, 0.25);
+      border-color: rgba(227, 38, 38, 0.35);
+    }
+    .chat-divider {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sub);
+      letter-spacing: 0.05em;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--rule);
+    }
+    .chat-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .chat-row.is-user {
+      flex-direction: row-reverse;
+    }
+    .chat-av {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      border: 1.5px solid var(--rule);
+      background: #161618;
+      color: #ffffff;
+    }
+    .chat-av img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .chat-bubble {
+      padding: 12px 16px;
+      max-width: 82%;
+      font-size: 17.5px;
+      line-height: 1.52;
+    }
+    .chat-row.is-user .chat-bubble {
+      background: #e9f1fc;
+      border: 1px solid #c6daf7;
+      color: #0e2850;
+      border-radius: 18px 4px 18px 18px;
+      font-weight: 700;
+    }
+    .chat-row.is-ai .chat-bubble {
+      background: #ffffff;
+      border: 1px solid var(--rule);
+      color: var(--ink);
+      border-radius: 4px 18px 18px 18px;
+    }
+    .chat-chip {
+      margin-top: 8px;
+      display: inline-block;
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--sub);
+    }
+
+    /* Frame 06: ASR Pipeline & Ideal Voice Input */
+    .asr-pipe {
+      display: grid;
+      grid-template-columns: 1fr 34px 1fr 34px 1fr 34px 1fr;
+      gap: 10px;
+      align-items: stretch;
+      margin-top: 14px;
+    }
+    .asr-stage {
+      background: var(--surface);
+      border: 1.5px solid var(--rule);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .asr-stage.is-fix {
+      border-color: #b7d9bd;
+      background: #f5fbf6;
+    }
+    .asr-stage.is-ai {
+      border-color: #c2d4ef;
+      background: #f3f7fd;
+    }
+    .asr-stage-tag {
+      display: inline-block;
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      align-self: flex-start;
+    }
+    .asr-stage-tag.is-bad { background: var(--red-bg); color: var(--red-ink); }
+    .asr-stage-tag.is-good { background: var(--green-bg); color: var(--green-ink); }
+    .asr-stage-tag.is-blue { background: var(--blue-bg); color: var(--blue-ink); }
+    .asr-pipe-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--sub);
+    }
+    .asr-bottom {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 24px;
+      align-items: stretch;
+      margin-top: 16px;
+      margin-bottom: 10px;
+    }
+    .asr-card {
+      border-radius: 26px;
+      padding: 26px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
       border: 1.5px solid var(--rule);
     }
     .asr-card.is-bad {
@@ -899,12 +1127,42 @@
       box-shadow: 0 18px 44px rgba(47, 125, 74, 0.10);
     }
     .asr-sample {
-      font-family: var(--font-mono);
-      font-size: 28px;
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: 23px;
       font-weight: 700;
-      padding: 16px 20px;
+      padding: 13px 18px;
       border-radius: 14px;
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.78);
+    }
+    .ideal-card {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(47, 125, 74, 0.28);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ideal-quote {
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--green-ink);
+      line-height: 1.35;
+    }
+    .ideal-chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ideal-chip {
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      color: var(--green-ink);
     }
     @keyframes glitchNudge {
       0%, 90%, 100% { transform: translateX(0); }
@@ -917,7 +1175,7 @@
     }
     .asr-metric {
       font-family: var(--font-mono);
-      font-size: 68px;
+      font-size: 46px;
       font-weight: 700;
       color: var(--green-ink);
       line-height: 1;
@@ -977,18 +1235,27 @@
       animation: barHoverAnim 3.4s cubic-bezier(.22, 1, .36, 1) infinite;
     }
 
-    /* Frame 08: Scope & Bigger Possibility */
+    /* Frame 08: Week10-Style Interactive Network Graph */
+    .f08-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 28px;
+      flex-shrink: 0;
+    }
     .scope-strip {
       display: grid;
-      grid-template-columns: 1.25fr 0.75fr;
-      gap: 20px;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 14px;
+      max-width: 820px;
+      flex: 1;
     }
     .scope-box {
-      border-radius: 20px;
-      padding: 20px 26px;
+      border-radius: 16px;
+      padding: 12px 18px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
       border: 1.5px solid var(--rule);
     }
     .scope-box.is-work {
@@ -999,25 +1266,176 @@
       background: #eef3fb;
       border-color: #c2d4ef;
     }
-    .possibility-stage {
-      flex: 1;
+    .f08-graph {
       position: relative;
+      width: 1672px;
+      height: 590px;
+      margin: 8px 0 4px;
+      flex-shrink: 0;
+      overflow: visible;
+    }
+    .f08-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .g-ring {
+      fill: none;
+      stroke: #dedcd3;
+      stroke-width: 1.4;
+      stroke-dasharray: 5 7;
+    }
+    .f08-edge {
+      stroke-linecap: round;
+      transition: stroke-opacity 180ms ease, stroke-width 180ms ease;
+    }
+    .f08-hub {
+      position: absolute;
+      left: 836px;
+      top: 295px;
+      transform: translate(-50%, -50%);
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 24px;
+      gap: 8px;
+      z-index: 4;
+      pointer-events: none;
     }
-    .orbit-node {
-      position: absolute;
-      background: var(--surface);
-      border: 1.5px solid var(--rule);
+    .f08-hub-badge {
+      background: var(--ink);
+      color: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 3px 12px;
       border-radius: 999px;
-      padding: 14px 26px;
-      font-size: 21px;
+      box-shadow: 0 4px 12px rgba(22, 22, 24, 0.16);
+    }
+    .f08-nodes {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+    }
+    .g-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      text-align: left;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transition: box-shadow 180ms ease, filter 180ms ease;
+    }
+    .g-node:active,
+    .g-node.is-dragging {
+      cursor: grabbing;
+      z-index: 10;
+      box-shadow: 0 12px 28px rgba(22, 22, 24, 0.18), 0 0 0 3px rgba(22, 22, 24, 0.14);
+    }
+    .g-icon-plate {
+      background: #ffffff;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(26, 27, 24, 0.09);
+    }
+    .g-icon-plate.is-round {
+      border-radius: 50%;
+    }
+    .g-node-icon {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    .g-node-body {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .g-node-title {
       font-weight: 800;
-      box-shadow: 0 10px 26px rgba(22, 22, 24, 0.06);
+      line-height: 1.18;
+      white-space: nowrap;
+      letter-spacing: -0.015em;
+    }
+    .g-node-sub {
+      margin-top: 2px;
+      font-weight: 700;
+      line-height: 1.22;
+      white-space: nowrap;
+    }
+    .g-node-tag {
+      flex-shrink: 0;
+      font-weight: 800;
+      line-height: 1;
+      border-radius: 999px;
+      white-space: nowrap;
+      padding: 4px 9px;
+      font-size: 11.5px;
+    }
+    /* Material 3 Tonal Cards (synced with week10 deck.css) */
+    .g-layer-ai {
+      background: var(--blue-bg);
+      border: 1.5px solid rgba(43, 98, 160, 0.18);
+      border-radius: 20px;
+      padding: 10px 16px 10px 12px;
+      gap: 12px;
+      min-width: 218px;
+      box-shadow: 0 6px 18px rgba(43, 98, 160, 0.08);
+    }
+    .g-layer-ai .g-icon-plate { width: 44px; height: 44px; border-radius: 13px; padding: 5px; }
+    .g-layer-ai .g-node-title { font-size: 19px; color: var(--blue-ink); }
+    .g-layer-ai .g-node-sub   { font-size: 12px; color: var(--blue-sub); }
+
+    .g-layer-digital {
+      background: var(--green-bg);
+      border: 1.5px solid rgba(47, 125, 74, 0.18);
+      border-radius: 999px;
+      padding: 7px 14px 7px 8px;
+      gap: 9px;
+      box-shadow: 0 5px 15px rgba(47, 125, 74, 0.08);
+    }
+    .g-layer-digital .g-icon-plate { width: 34px; height: 34px; padding: 5px; }
+    .g-layer-digital .g-node-title { font-size: 16px; color: var(--green-ink); }
+    .g-layer-digital .g-node-tag   { background: rgba(17, 67, 37, 0.12); color: var(--green-ink); }
+
+    .g-layer-wearable {
+      background: var(--purple-bg);
+      border: 1.5px dashed rgba(138, 79, 158, 0.45);
+      border-radius: 999px;
+      padding: 7px 14px 7px 8px;
+      gap: 9px;
+      box-shadow: 0 5px 15px rgba(138, 79, 158, 0.08);
+    }
+    .g-layer-wearable .g-icon-plate { width: 34px; height: 34px; padding: 5px; }
+    .g-layer-wearable .g-node-title { font-size: 16px; color: var(--purple-ink); }
+    .g-layer-wearable .g-node-tag   { background: rgba(59, 21, 80, 0.12); color: var(--purple-ink); }
+
+    .f08-graph.has-hover .g-node:not(.is-linked):not(.is-hovered) {
+      filter: saturate(0.32) opacity(0.55);
+    }
+    .g-node.is-hovered.g-layer-ai       { box-shadow: 0 0 0 3px var(--blue),   0 10px 24px rgba(43, 98, 160, 0.22); }
+    .g-node.is-hovered.g-layer-digital  { box-shadow: 0 0 0 3px var(--green),  0 10px 22px rgba(47, 125, 74, 0.22); }
+    .g-node.is-hovered.g-layer-wearable { box-shadow: 0 0 0 3px var(--purple), 0 10px 22px rgba(138, 79, 158, 0.24); }
+    .g-node.is-linked:not(.is-hovered)  { box-shadow: 0 0 0 2px rgba(22, 22, 24, 0.18), 0 6px 16px rgba(22, 22, 24, 0.1); }
+    .f08-hint {
+      position: absolute;
+      right: 10px;
+      bottom: 6px;
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: 13px;
+      color: var(--sub);
+      pointer-events: none;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1368,20 +1786,33 @@
                   '<div style="font-size:17px;color:var(--sub);">' + pick('Instant start over any app', 'どの画面からでも即起動') + '</div>' +
                 '</div>' +
 
-                '<div class="flow-phone" data-in style="--d:140ms">' +
-                  '<div class="flow-bg-app">' + pick('STEP 2 &amp; 3 · Background app stays open (Browser / X / Notes)', 'STEP 2 &amp; 3 · ブラウザや X を開いたまま上に重ねて録音') + '</div>' +
-                  '<div class="flow-stt-box" id="js-f03-stt">' +
-                    '<div style="display:flex;justify-content:space-between;font-family:JetBrains Mono, Noto Sans JP, sans-serif;font-size:14px;color:rgba(255,255,255,0.6);">' +
-                      '<span>' + pick('ReazonSpeech (JA Offline)', 'ReazonSpeech（日本語・完全オフライン）') + '</span>' +
-                      '<span id="js-f03-ms" style="color:#69DB7C;">0 ms</span>' +
+                '<div class="flow-phone" data-k="phone-frame" data-in style="--d:140ms">' +
+                  '<div class="hw-btn-power"></div>' +
+                  '<div class="hw-btn-essential" id="js-f03-ek"></div>' +
+                  '<div class="flow-phone-screen">' +
+                    '<div class="flow-statusbar"><span>11:43</span><span>5G · BT</span></div>' +
+                    '<div class="flow-bg-app">' +
+                      '<div style="font-weight:700;color:rgba(255,255,255,0.72);">' + pick('STEP 2 &amp; 3 · Active App', 'STEP 2 &amp; 3 · 開いているアプリ') + '</div>' +
+                      '<div>' + pick('Browser / X / Notes stays open', 'ブラウザや X を開いたまま上に重ねて録音') + '</div>' +
+                      '<div class="flow-bg-lines">' +
+                        '<span style="width:86%;"></span>' +
+                        '<span style="width:64%;"></span>' +
+                        '<span style="width:74%;"></span>' +
+                      '</div>' +
                     '</div>' +
-                    '<div id="js-f03-text" style="font-size:24px;font-weight:700;color:#ffffff;min-height:36px;"></div>' +
-                  '</div>' +
-                  '<div class="flow-bar" id="js-f03-bar">' +
-                    '<span style="width:12px;height:12px;border-radius:50%;background:#E32626;flex-shrink:0;"></span>' +
-                    '<span class="mono" id="js-f03-clock" style="font-size:18px;font-weight:700;">00:00</span>' +
-                    '<canvas id="js-f03-wave" width="320" height="44" style="flex:1;height:44px;display:block;"></canvas>' +
-                    '<span style="background:#E32626;padding:6px 16px;border-radius:999px;font-size:15px;font-weight:700;">' + pick('Done', '完了') + '</span>' +
+                    '<div class="flow-stt-box" id="js-f03-stt">' +
+                      '<div style="display:flex;justify-content:space-between;font-family:JetBrains Mono, Noto Sans JP, sans-serif;font-size:11.5px;color:rgba(255,255,255,0.62);">' +
+                        '<span>' + pick('ReazonSpeech (JA)', 'ReazonSpeech（日本語）') + '</span>' +
+                        '<span id="js-f03-ms" style="color:#69DB7C;font-weight:700;">0 ms</span>' +
+                      '</div>' +
+                      '<div id="js-f03-text" style="font-size:19.5px;font-weight:700;color:#ffffff;min-height:54px;line-height:1.42;"></div>' +
+                    '</div>' +
+                    '<div class="flow-bar" id="js-f03-bar">' +
+                      '<span style="width:10px;height:10px;border-radius:50%;background:#E32626;flex-shrink:0;"></span>' +
+                      '<span class="mono" id="js-f03-clock" style="font-size:14px;font-weight:700;">00:00</span>' +
+                      '<canvas id="js-f03-wave" width="124" height="30" style="flex:1;min-width:0;height:30px;display:block;"></canvas>' +
+                      '<span style="background:#E32626;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;flex-shrink:0;">' + pick('Done', '完了') + '</span>' +
+                    '</div>' +
                   '</div>' +
                 '</div>' +
 
@@ -1403,6 +1834,7 @@
         },
         mount: function (el) {
           var trig = el.querySelector('#js-f03-trig');
+          var ekBtn = el.querySelector('#js-f03-ek');
           var bar = el.querySelector('#js-f03-bar');
           var sttBox = el.querySelector('#js-f03-stt');
           var sttText = el.querySelector('#js-f03-text');
@@ -1414,7 +1846,7 @@
 
           var timers = [];
           var waveInterval = null;
-          var targetPhrase = 'これからハノテーションの作業を始めます';
+          var targetPhrase = 'これからアノテーションバイトをはじめます';
 
           function runSequence() {
             timers.forEach(clearTimeout);
@@ -1422,6 +1854,7 @@
             if (waveInterval) clearInterval(waveInterval);
 
             trig.classList.remove('is-lit');
+            if (ekBtn) ekBtn.classList.remove('is-pressed');
             bar.classList.remove('is-up');
             sttBox.classList.remove('is-ready');
             sttText.textContent = '';
@@ -1429,12 +1862,16 @@
             clockEl.textContent = '00:00';
             nodes.forEach(function (n) { n.classList.remove('is-hit'); });
 
-            var hist = new Array(32).fill(0);
+            var hist = new Array(18).fill(0);
             var st = createMeterState();
             var tick = 0;
 
-            timers.push(setTimeout(function () { trig.classList.add('is-lit'); }, 180));
             timers.push(setTimeout(function () {
+              trig.classList.add('is-lit');
+              if (ekBtn) ekBtn.classList.add('is-pressed');
+            }, 180));
+            timers.push(setTimeout(function () {
+              if (ekBtn) ekBtn.classList.remove('is-pressed');
               bar.classList.add('is-up');
               waveInterval = setInterval(function () {
                 tick++;
@@ -1548,162 +1985,337 @@
       {
         id: 'f05',
         num: '05',
-        title: { en: 'AI Workflow: 6 Iterations', ja: 'AI 駆動開発：1 日 6 イテレーション' },
-        sub: { en: 'Built with Google Antigravity + Tailscale Wireless ADB.', ja: 'Google Antigravity × Tailscale 無線デバッグで高速改善' },
+        title: { en: 'AI Workflow: Real Dev Log', ja: 'AI 駆動開発：実際のやり取り' },
+        sub: { en: '6 live iterations in 1 day with Google Antigravity + Tailscale ADB.', ja: 'Google Antigravity × Tailscale 無線デバッグでの 6 段階の対話と改善' },
         note: {
-          en: 'I used Google Antigravity to prototype three HTML concepts first, port the simplest one into Jetpack Compose, and iterate live over Tailscale wireless ADB across six releases in one day.',
-          ja: 'HTMLでのUI検証→Kotlin実装→実機スクショとログ確認→改修のループを、Tailscale ADB経由でv0.1からv0.6まで6回回した開発プロセス。'
+          en: 'Scroll the right pane or click any milestone on the left to inspect the actual conversation between me and the coding agent across 6 iterations in one day.',
+          ja: '右側の実際のチャットログをスクロールして、v0.1 から v0.6 まで 1 日 6 回回したリアルタイムのやり取りと改善プロセスをそのまま確認できます。'
         },
         getSteps: function () {
           return [
             {
               v: 'v0.1',
-              badge: pick('v0.1 · CORE PROTOTYPE', 'v0.1 · 録音と物理キー基盤'),
-              title: pick('Core Capture', '録音＋物理キー'),
-              desc: pick('Foreground .m4a recording, default Assistant hook, key learning AccessibilityService, and Webhook POST.', 'フォアグラウンド .m4a 録音、標準アシスタント連携、キー学習サービス、Webhook POST を実装。')
+              time: '00:00',
+              title: pick('Core Capture Prototype', '録音＋物理キー基盤'),
+              sub: pick('Assistant hook + Accessibility + Webhook', '電源長押し連携・キー学習・Webhook'),
+              user: pick(
+                'Typing tasks or time-clock entries is a hassle. I want to press Power or Essential Key on my Nothing Phone (3a) to record instantly and send audio to any AI agent.',
+                '「打刻とか浮かんできたタスクをメモアプリ開いて打つの面倒。Nothing Phone (3a) の電源長押しやエッセンシャルキーで録音だけして、いろんな AI に渡したい」'
+              ),
+              ai: pick(
+                'Built the QuickRec Kotlin prototype: foreground .m4a recording, default Assistant hook, AccessibilityService key learning, and Webhook POST.',
+                'QuickRec プロトタイプを構築。フォアグラウンド .m4a 録音、標準アシスタント起動、キー学習 AccessibilityService、Webhook POST を実装しました。'
+              ),
+              chip: pick('v0.1 · Core Capture & Hardware Keys', 'v0.1 · 録音基盤・キー学習サービス')
             },
             {
               v: 'v0.2',
-              badge: pick('v0.2 · NOTHING UI & BT MIC', 'v0.2 · NOTHING UI ＋ マイク切替'),
-              title: pick('Nothing UI + BT', 'Nothing UI＋BT'),
-              desc: pick('Redesigned into pure black Nothing minimalism + real-time Bluetooth / internal mic routing switcher.', '純黒の Nothing ミニマル UI へ刷新し、Bluetooth / 本体マイクのリアルタイム切替を搭載。')
+              time: '09:10',
+              title: pick('Nothing UI + Live BT Mic', 'Nothing UI ＋ マイク切替'),
+              sub: pick('Minimal black UI & AudioDeviceCallback', '極限の引き算 UI・Bluetooth 実測判定'),
+              user: pick(
+                'The UI is still too cluttered—make it ultra-simple like Nothing OS. Also show me clearly whether my Bluetooth earbuds or phone mic is actually recording, like Discord.',
+                '「UI がごちゃごちゃしすぎているので Nothing 標準みたいに超シンプルにしたい。BT イヤホン繋がってても、どのマイクで録音してるか Discord みたいに見て切り替えたい」'
+              ),
+              ai: pick(
+                'Iterated 3 HTML mockups first, then ported the cleanest pure-black Nothing UI to Compose with a 1-row Bluetooth / Built-in mic switcher verified by routedDevice.',
+                'HTML で 3 案比較した最小の純黒 UI を Jetpack Compose へ移植。AudioDeviceCallback ＋ routedDevice 実測で Bluetooth / 本体マイクを 1 タップ切替にしました。'
+              ),
+              chip: pick('v0.2 · Pure Black UI & Live Mic Switcher', 'v0.2 · 純黒ミニマル UI ＋ マイク実測切替')
             },
             {
               v: 'v0.3',
-              badge: pick('v0.3 · MINI BAR & AI SHEET', 'v0.3 · 極小バー ＋ AI 直送り'),
-              title: pick('Overlay + STT', '極小バー＋STT'),
-              desc: pick('Floating mini-bar overlay, direct AI intent handoff sheet, sherpa-onnx SenseVoice & OS STT.', '画面上に浮かぶ極小録音バー、AI 直行送信シート、sherpa-onnx & OS 音声認識を追加。')
+              time: '10:49',
+              title: pick('Floating Mini-Bar + Direct AI', '極小バー ＋ AI 直送り'),
+              sub: pick('Overlay pill, direct intents & sherpa-onnx', '画面を覆わない極小バー・AI 直行シート'),
+              user: pick(
+                'Keep the trigger bar minimal like a floating pill, compute relative audio level so the meter moves cleanly, skip the Android share sheet, and bundle offline speech recognition!',
+                '「1（トリガー）は極小バー型にして、波形は相対音量で動くようにしてほしい。AI への共有シートも飛ばして直送りしたいし、オフライン音声エンジンも積める？」'
+              ),
+              ai: pick(
+                'Added the floating mini-bar overlay, direct AI target dispatcher (Gemini / ChatGPT / Claude / Obsidian), and bundled sherpa-onnx + SenseVoice-Small.',
+                'フローティング極小録音バー、OS 共有をスキップする AI 直行シート、sherpa-onnx によるオフライン音声文字起こしを統合しました。'
+              ),
+              chip: pick('v0.3 · Overlay Pill & Direct Handoff', 'v0.3 · 極小バー ＋ AI 直行シート')
             },
             {
               v: 'v0.4',
-              badge: pick('v0.4 · ESSENTIAL KEY ISOLATION', 'v0.4 · ESSENTIAL KEY 完全独立'),
-              title: pick('Task Isolation', 'タスク分離改善'),
-              desc: pick('Fixed Essential Key task leak via singleInstance separation + 25Hz scrolling waveform.', 'singleInstance 分離で本体アプリが一瞬開く挙動を解消し、25Hz スクロール波形を追加。')
+              time: '11:30',
+              title: pick('Essential Key Task Isolation', 'Essential Key 完全独立'),
+              sub: pick('singleInstance fix via Tailscale ADB', '本体アプリが映らない独立起動へ改修'),
+              user: pick(
+                'Switched to wireless ADB over Tailscale! Power long-press feels ideal, but Essential Key flashes the main app behind the overlay—that feels wrong.',
+                '「USB やめて Tailscale 経由の Wi-Fi デバッグ繋いだ！電源長押しでの挙動は理想的なんだけど、エッセンシャルキーは一度本体アプリが起動して上にオーバーレイされるから違う」'
+              ),
+              ai: pick(
+                'Separated OverlayCaptureActivity with taskAffinity="" and singleInstance so Essential Key floats strictly above whatever app you are already using.',
+                'OverlayCaptureActivity に taskAffinity="" と singleInstance を設定し、元のアプリ（ブラウザや X 等）を隠さず極小バーだけ起動するよう修正しました。'
+              ),
+              chip: pick('v0.4 · taskAffinity="" + singleInstance', 'v0.4 · 本体を映さない独立オーバーレイ')
             },
             {
               v: 'v0.5',
-              badge: pick('v0.5 · OSS HYBRID VISUALIZER', 'v0.5 · OSS ハイブリッド波形'),
-              title: pick('OSS Visualizer', 'OSS 波形＋実寸アイコン'),
-              desc: pick('Hybrid meter (Open WebUI ^1.45 × LiveKit ceiling × Pipecat decay) + Phone (3a) proportional icon.', 'Open WebUI ^1.45 × LiveKit × Pipecat のハイブリッド波形と Phone (3a) 実測比率アイコンを導入。')
+              time: '11:56',
+              title: pick('OSS Hybrid Meter & True Icon', 'OSS 波形 ＋ 実寸アイコン'),
+              sub: pick('Open WebUI × LiveKit × Pipecat + Phone 3a', '3 つの OSS 統合・Phone (3a) 忠実比率'),
+              user: pick(
+                'The visualizer is way too sensitive! Find proven open-source AI agent algorithms with citations. Also make the side-button icon match actual Nothing Phone (3a) proportions cleanly.',
+                '「ビジュアライザーが高感度すぎる！OSS の AI エージェントから良さげなアルゴリズムを出典付きで探してハイブリッド実装して。アイコンも実際の Phone (3a) の画面とボタン比率に忠実にして」'
+              ),
+              ai: pick(
+                'Implemented an Open WebUI (^1.45) × LiveKit (adaptive peak) × Pipecat (noise gate & decay) meter, plus a flat Phone (3a) icon with outline layer drawn cleanly above the keys.',
+                'Open WebUI (^1.45) × LiveKit × Pipecat のハイブリッド波形を実装。アイコンも実測比（電源 9.2%・Essential 6.2%）で輪郭線をボタン前面に再構成しました。'
+              ),
+              chip: pick('v0.5 · OSS Hybrid Meter & Phone (3a) Icon', 'v0.5 · OSS ハイブリッド波形 ＋ 実寸比アイコン')
             },
             {
               v: 'v0.6',
-              badge: pick('v0.6 · REAZONSPEECH JAPANESE ASR', 'v0.6 · 日本語特化 REAZONSPEECH'),
-              title: pick('Japanese ASR', '日本語 ASR 特化'),
-              desc: pick('Switched to 35k-hr Japanese ReazonSpeech v2 + Hann-windowed Sinc resampler + 17/17 unit tests.', '3.5万時間学習の日本語 ReazonSpeech v2 ＋ Hann Sinc リサンプラー導入（テスト 17/17 通過）。')
+              time: '12:17',
+              title: pick('Japanese ASR Breakthrough', '日本語 ASR 特化改善'),
+              sub: pick('ReazonSpeech v2 + Sinc anti-aliasing', '3.5万時間学習モデル ＋ Sinc リサンプル'),
+              user: pick(
+                'Icon looks great! Next problem: speech recognition accuracy is completely broken right now. Let’s specialize cleanly in Japanese first.',
+                '「アイコンはいいんだけど、音声認識の精度が終わってます！とりあえず日本語に特化してちゃんと聞き取れるようにしたい」'
+              ),
+              ai: pick(
+                'Replaced multilingual SenseVoice with 35,000-hr Japanese ReazonSpeech v2 Zipformer + Hann-windowed Sinc low-pass resampler. Warm inference dropped to 355–472 ms (17/17 tests passing).',
+                '多言語 SenseVoice-Small を 3.5 万時間日本語学習 ReazonSpeech v2 へ置換し Hann Sinc ローパスを導入。355–472 ms で自然な日本語へ劇的改善（テスト 17/17 通過）。'
+              ),
+              chip: pick('v0.6 · ReazonSpeech v2 · 17/17 Tests Pass', 'v0.6 · ReazonSpeech v2 · テスト 17/17 通過')
             }
           ];
         },
         render: function () {
-          var h = pair('<span class="hl hl-blue">6 iterations</span> in 1 day.', '1 日で回した <span class="hl hl-blue">6 段階の進化。</span>');
+          var h = pair('<span class="hl hl-blue">Real AI chat</span> → 6 iterations in 1 day.', '実際のやり取りで回した <span class="hl hl-blue">6 段階の改善。</span>');
           var steps = this.getSteps();
           return (
             '<div class="frame-pad">' +
               '<div>' +
-                '<div class="kicker" data-in style="--d:0ms">' + pick('04 / AI WORKFLOW · GOOGLE ANTIGRAVITY × TAILSCALE ADB', '04 / AI 駆動開発 · GOOGLE ANTIGRAVITY × TAILSCALE ADB') + '</div>' +
-                '<h2 class="headline" data-in style="--d:50ms">' + h.main + '</h2>' +
-                '<p class="subline" data-in style="--d:100ms">' + pick('Click any version node to inspect what changed from HTML prototype to on-device APK.', 'HTML プロトタイプから実機 APK v0.6.0 までの開発ループ（各ノードをクリックで詳細を表示）。') + '</p>' +
+                '<div class="kicker" data-in style="--d:0ms">' + pick('04 / AI WORKFLOW · SCROLLABLE DEV LOG (ANTIGRAVITY × TAILSCALE ADB)', '04 / AI 駆動開発 · スクロールで読める実際の開発ログ') + '</div>' +
+                '<h2 class="headline" style="font-size:66px;" data-in style="--d:50ms">' + h.main + '</h2>' +
               '</div>' +
-              '<div class="tl-wrap">' +
-                '<div class="tl-track" id="js-tl-track">' +
-                  '<div class="tl-line-bg"><div class="tl-line-fill" id="js-tl-fill"></div></div>' +
+              '<div class="f05-grid">' +
+                '<div class="tl-vert" id="js-tl-vert" data-in style="--d:90ms">' +
                   steps.map(function (st, idx) {
                     return (
-                      '<button type="button" class="tl-node" data-tl="' + idx + '" data-in style="--d:' + (120 + idx * 70) + 'ms">' +
-                        '<span class="tl-dot">' + st.v + '</span>' +
-                        '<span class="tl-title">' + st.title + '</span>' +
+                      '<button type="button" class="tl-vnode' + (idx === 0 ? ' is-active' : '') + '" data-tl="' + idx + '">' +
+                        '<span class="tl-vdot">' + st.v + '</span>' +
+                        '<div style="min-width:0;flex:1;">' +
+                          '<div class="tl-vtitle">' + st.title + '</div>' +
+                          '<div class="tl-vsub">' + st.time + ' · ' + st.sub + '</div>' +
+                        '</div>' +
                       '</button>'
                     );
                   }).join('') +
                 '</div>' +
-                '<div class="tl-detail-card" data-in style="--d:260ms">' +
-                  '<div>' +
-                    '<div class="kicker is-red" id="js-tl-ver">' + steps[5].badge + '</div>' +
-                    '<div id="js-tl-desc" style="font-size:27px;font-weight:700;margin-top:8px;line-height:1.4;">' + steps[5].desc + '</div>' +
+                '<div class="chat-window" data-in style="--d:140ms">' +
+                  '<div class="chat-head">' +
+                    '<div style="display:flex;align-items:center;gap:10px;">' +
+                      '<span style="width:10px;height:10px;border-radius:50%;background:var(--green);"></span>' +
+                      '<span class="mono" style="font-size:14px;font-weight:700;color:var(--ink);">' + pick('ANTIGRAVITY DEV THREAD · 2026-12-08', 'ANTIGRAVITY 実装チャット履歴 · 2026.12.08') + '</span>' +
+                    '</div>' +
+                    '<div style="display:flex;align-items:center;gap:10px;">' +
+                      '<span class="mono" style="font-size:12px;color:var(--sub);">' + pick('Scroll freely ↕', '自由にスクロールできます ↕') + '</span>' +
+                      '<button type="button" class="pill-link" style="padding:5px 14px;font-size:13px;" id="js-chat-tour">' + pick('↻ Auto Scroll', '↻ 自動スクロール再生') + '</button>' +
+                    '</div>' +
                   '</div>' +
-                  '<div class="mono" style="font-size:20px;color:var(--sub);flex-shrink:0;">' + pick('17/17 tests', '17/17 テスト通過') + '</div>' +
+                  '<div class="chat-scroll" id="js-chat-scroll">' +
+                    steps.map(function (st, idx) {
+                      return (
+                        '<div class="chat-group" data-chat-ver="' + idx + '">' +
+                          '<div class="chat-divider">' +
+                            '<span>' + st.v + ' · ' + st.title + '</span>' +
+                            '<span>' + st.time + '</span>' +
+                          '</div>' +
+                          '<div class="chat-row is-user">' +
+                            '<div class="chat-av"><img src="assets/mori-icon.jpg" alt="Mori" /></div>' +
+                            '<div class="chat-bubble">' + st.user + '</div>' +
+                          '</div>' +
+                          '<div class="chat-row is-ai">' +
+                            '<div class="chat-av">AG</div>' +
+                            '<div class="chat-bubble">' +
+                              '<div>' + st.ai + '</div>' +
+                              '<span class="chat-chip">' + st.chip + '</span>' +
+                            '</div>' +
+                          '</div>' +
+                        '</div>'
+                      );
+                    }).join('') +
+                  '</div>' +
                 '</div>' +
               '</div>' +
-              '<div class="kicker" style="color:var(--faint);">' + pick('HTML PROTOTYPE → JETPACK COMPOSE → SHERPA-ONNX NATIVE', 'HTML UI検証 → JETPACK COMPOSE 実装 → SHERPA-ONNX 実機推論') + '</div>' +
+              '<div class="kicker" style="color:var(--faint);">' + pick('CLICK A VERSION OR SCROLL LOG · TAILSCALE WIRELESS ADB REAL DEVICE LOOP', '左のバージョンをクリック、または右の実際のやり取りをスクロールして閲覧できます') + '</div>' +
             '</div>'
           );
         },
         mount: function (el) {
-          var steps = this.getSteps();
-          var nodes = el.querySelectorAll('[data-tl]');
-          var fill = el.querySelector('#js-tl-fill');
-          var verEl = el.querySelector('#js-tl-ver');
-          var descEl = el.querySelector('#js-tl-desc');
-          var cur = 5;
+          var nodes = el.querySelectorAll('.tl-vnode[data-tl]');
+          var scrollBox = el.querySelector('#js-chat-scroll');
+          var groups = el.querySelectorAll('.chat-group[data-chat-ver]');
+          var tourBtn = el.querySelector('#js-chat-tour');
           var manual = false;
+          var tourTimer = null;
+          var hiTimer = null;
 
-          function activate(idx) {
-            cur = idx;
+          function setActive(idx, highlightGroup) {
             nodes.forEach(function (n, i) { n.classList.toggle('is-active', i === idx); });
-            if (fill) fill.style.width = ((idx / 5) * 100) + '%';
-            if (verEl) verEl.textContent = steps[idx].badge;
-            if (descEl) descEl.textContent = steps[idx].desc;
+            if (highlightGroup) {
+              groups.forEach(function (g, i) { g.classList.toggle('is-highlight', i === idx); });
+              if (hiTimer) clearTimeout(hiTimer);
+              hiTimer = setTimeout(function () {
+                groups.forEach(function (g) { g.classList.remove('is-highlight'); });
+              }, 1100);
+            }
+          }
+
+          function scrollToVersion(idx) {
+            var grp = groups[idx];
+            if (!grp || !scrollBox) return;
+            var targetTop = Math.max(0, grp.offsetTop - scrollBox.offsetTop - 10);
+            scrollBox.scrollTo({ top: targetTop, behavior: 'smooth' });
+            setActive(idx, true);
           }
 
           nodes.forEach(function (btn) {
             btn.addEventListener('click', function () {
               manual = true;
-              activate(Number(btn.getAttribute('data-tl')));
+              if (tourTimer) clearInterval(tourTimer);
+              scrollToVersion(Number(btn.getAttribute('data-tl')));
             });
           });
 
-          var initT = setTimeout(function () { activate(5); }, 180);
-          var tourIdx = 0;
-          var tour = setInterval(function () {
-            if (manual) return;
-            tourIdx = (tourIdx + 1) % steps.length;
-            activate(tourIdx);
-          }, 2200);
+          if (scrollBox) {
+            scrollBox.addEventListener('wheel', function () { manual = true; if (tourTimer) clearInterval(tourTimer); }, { passive: true });
+            scrollBox.addEventListener('touchstart', function () { manual = true; if (tourTimer) clearInterval(tourTimer); }, { passive: true });
+            scrollBox.addEventListener('pointerdown', function () { manual = true; if (tourTimer) clearInterval(tourTimer); }, { passive: true });
+            scrollBox.addEventListener('scroll', function () {
+              var top = scrollBox.scrollTop + scrollBox.offsetTop + 70;
+              var bestIdx = 0;
+              var bestDist = Infinity;
+              groups.forEach(function (g, idx) {
+                var d = Math.abs(g.offsetTop - top);
+                if (d < bestDist) { bestDist = d; bestIdx = idx; }
+              });
+              setActive(bestIdx, false);
+            }, { passive: true });
+          }
+
+          function startTour() {
+            manual = false;
+            if (tourTimer) clearInterval(tourTimer);
+            var step = 0;
+            scrollToVersion(0);
+            tourTimer = setInterval(function () {
+              if (manual) { clearInterval(tourTimer); return; }
+              step = (step + 1) % groups.length;
+              scrollToVersion(step);
+            }, 3200);
+          }
+
+          if (tourBtn) {
+            tourBtn.addEventListener('click', startTour);
+          }
+
+          var initT = setTimeout(function () { setActive(0, false); }, 120);
 
           return function () {
             clearTimeout(initT);
-            clearInterval(tour);
+            if (hiTimer) clearTimeout(hiTimer);
+            if (tourTimer) clearInterval(tourTimer);
           };
         }
       },
       {
         id: 'f06',
         num: '06',
-        title: { en: 'Improvement #1: Japanese ASR', ja: '改善 #1：日本語音声認識の劇的改善' },
-        sub: { en: 'Multilingual broke; ReazonSpeech v2 nailed Japanese.', ja: '多言語モデルでの文字崩れを、日本語特化＋デコード改善で解決' },
+        title: { en: 'Improvement #1: Japanese ASR Pipeline', ja: '改善 #1：日本語音声認識パイプライン' },
+        sub: { en: 'Fixing resampling + ReazonSpeech v2 + AI context completion.', ja: '前処理とモデル特化、AI 補完まで繋ぐ 4 段階の音声パイプライン' },
         note: {
-          en: 'Testing with real Japanese speech on device exposed catastrophic SenseVoice errors like "MA T日" and "麻迷 T". Replacing it with 35,000-hour Japanese ReazonSpeech v2 plus Sinc anti-aliased resampling fixed sentence structure in 355–472ms.',
-          ja: '実機ログで SenseVoice が日本語を「MA T日」「麻迷 T」と誤変換した問題に対し、ReazonSpeech v2 とローパスリサンプラーを導入し 355-472ms 推論へ改善した実績。'
+          en: 'Why multilingual broke: linear resampling introduced aliasing and multilingual SenseVoice picked Chinese/English tokens. Replacing it with a Hann-windowed Sinc low-pass filter, 35,000-hr Japanese ReazonSpeech v2 (355–472ms), and downstream AI context cleanup achieves ideal voice input.',
+          ja: '多言語モデルと線形リサンプルの二重の破綻要因を、①Hann Sinc リサンプル ②日本語特化 ReazonSpeech v2 ③後段AIの文脈補完 という処理パイプライン図解と「理想的な音声入力例」で示しています。'
         },
         render: function () {
-          var h = pair('Multilingual broke. <span class="hl hl-green">Japanese-only flew.</span>', '多言語が崩れ、<span class="hl hl-green">日本語特化で激変。</span>');
+          var h = pair('Pipeline fix → <span class="hl hl-green">Ideal Voice Input.</span>', '前処理×日本語特化で <span class="hl hl-green">理想の音声入力へ。</span>');
           return (
             '<div class="frame-pad">' +
               '<div>' +
-                '<div class="kicker" data-in style="--d:0ms">' + pick('05 / TEST &amp; IMPROVEMENT #1 · REAL DEVICE LOGS', '05 / 検証と改善 #1 · 実機ログ実測値') + '</div>' +
-                '<h2 class="headline" data-in style="--d:50ms">' + h.main + '</h2>' +
+                '<div class="kicker" data-in style="--d:0ms">' + pick('05 / TEST &amp; IMPROVEMENT #1 · ASR PIPELINE', '05 / 検証と改善 #1 · 失敗原因から理想的な音声入力へのパイプライン') + '</div>' +
+                '<h2 class="headline" style="font-size:66px;" data-in style="--d:50ms">' + h.main + '</h2>' +
               '</div>' +
-              '<div class="asr-compare">' +
-                '<div class="asr-card is-bad" data-in style="--d:110ms">' +
-                  '<div class="kicker is-red">' + pick('BEFORE · SENSEVOICE-SMALL (MULTILINGUAL)', '改善前 · SENSEVOICE-SMALL（多言語モデル）') + '</div>' +
-                  '<div class="asr-sample asr-glitch">"MA T日" <span style="font-size:18px;opacity:0.7;">(209ms)</span></div>' +
-                  '<div class="asr-sample asr-glitch">"麻迷 T" <span style="font-size:18px;opacity:0.7;">(240ms)</span></div>' +
-                  '<div class="asr-sample asr-glitch">"啊啊啊 TESTO TESTO TEST" <span style="font-size:18px;opacity:0.7;">(2552ms)</span></div>' +
-                  '<p style="margin:4px 0 0;font-size:20px;color:var(--red-ink);">' + pick('Cross-lingual noise + linear resample aliasing made Japanese unusable.', '多言語モデルの他言語誤認と単純線形リサンプルで日本語が実用外に。') + '</p>' +
+
+              '<div class="asr-pipe" data-in style="--d:90ms">' +
+                '<div class="asr-stage">' +
+                  '<div class="kicker" style="font-size:13px;">01 · AUDIO IN</div>' +
+                  '<div style="font-size:20px;font-weight:800;">' + pick('44.1 / 48 kHz Capture', 'BT / 本体マイク録音') + '</div>' +
+                  '<div style="font-size:14.5px;color:var(--sub);">' + pick('Direct .m4a stream from selected mic', '実測接続デバイスから .m4a 収録') + '</div>' +
                 '</div>' +
-                '<div style="text-align:center;font-family:JetBrains Mono;font-size:54px;font-weight:700;color:var(--ink);" data-in style="--d:160ms">→</div>' +
-                '<div class="asr-card is-good" data-in style="--d:210ms">' +
-                  '<div class="kicker" style="color:var(--green);">' + pick('AFTER · REAZONSPEECH V2 + SINC LOW-PASS', '改善後 · REAZONSPEECH V2 ＋ SINC ローパス') + '</div>' +
-                  '<div style="display:flex;align-items:baseline;gap:16px;">' +
-                    '<span class="asr-metric" id="js-asr-ms">0 ms</span>' +
-                    '<span style="font-size:20px;font-weight:700;color:var(--green-ink);">' + pick('warm offline CPU inference', '完全オフライン CPU 推論（2回目以降）') + '</span>' +
+                '<div class="asr-pipe-arrow">→</div>' +
+                '<div class="asr-stage is-fix">' +
+                  '<span class="asr-stage-tag is-bad">' + pick('Before: Linear Aliasing', '旧：線形補間でノイズ化') + '</span>' +
+                  '<div style="font-size:20px;font-weight:800;">' + pick('Hann Sinc Low-Pass', 'Hann 窓 Sinc ローパス') + '</div>' +
+                  '<div style="font-size:14.5px;color:var(--green-ink);">' + pick('Anti-aliased 16 kHz PCM downsample', '折り返し雑音を防ぎ 16kHz PCM へ変換') + '</div>' +
+                '</div>' +
+                '<div class="asr-pipe-arrow">→</div>' +
+                '<div class="asr-stage is-fix">' +
+                  '<span class="asr-stage-tag is-bad">' + pick('Before: SenseVoice Mixup', '旧：多言語モデル誤認識') + '</span>' +
+                  '<div style="font-size:20px;font-weight:800;">ReazonSpeech v2</div>' +
+                  '<div style="font-size:14.5px;color:var(--green-ink);">' + pick('35k-hr Japanese Zipformer (CPU)', '日本語 3.5万時間学習モデルで推論') + '</div>' +
+                '</div>' +
+                '<div class="asr-pipe-arrow">→</div>' +
+                '<div class="asr-stage is-ai">' +
+                  '<span class="asr-stage-tag is-blue">' + pick('AI Context Rescue', 'AI 文脈補正') + '</span>' +
+                  '<div style="font-size:20px;font-weight:800;">' + pick('Target AI / Webhook', '各 AI へ即送信') + '</div>' +
+                  '<div style="font-size:14.5px;color:var(--blue-ink);">' + pick('Fixes jargon typos ("ハノテーション" → "アノテーション")', '専門語揺れ（ハノテーション→アノテーション）も自動補正') + '</div>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="asr-bottom">' +
+                '<div class="asr-card is-bad" data-in style="--d:140ms">' +
+                  '<div class="kicker is-red">' + pick('BEFORE · BROKEN DEVICE LOGS', '改善前 · 実機での認識崩壊ログ') + '</div>' +
+                  '<div style="display:flex;flex-direction:column;gap:10px;">' +
+                    '<div class="asr-sample asr-glitch">"MA T日" <span style="font-size:16px;opacity:0.7;">(209 ms)</span></div>' +
+                    '<div class="asr-sample asr-glitch">"麻迷 T" <span style="font-size:16px;opacity:0.7;">(240 ms)</span></div>' +
+                    '<div class="asr-sample asr-glitch">"啊啊啊 TESTO TESTO TEST" <span style="font-size:16px;opacity:0.7;">(2552 ms)</span></div>' +
                   '</div>' +
-                  '<div class="asr-sample" style="color:var(--green-ink);">"うわあっマイクテストマイクテスト"</div>' +
-                  '<div class="asr-sample" style="color:var(--green-ink);">"これからハノテーションの作業を始めます"</div>' +
-                  '<p style="margin:4px 0 0;font-size:20px;color:var(--green-ink);">' + pick('Clean Japanese grammar offline; downstream AI fixes minor jargon typos.', '助詞や文脈を正確に認識。専門カタカナ語の揺れも渡した先の AI が自動補完。') + '</p>' +
+                  '<p style="margin:0;font-size:17.5px;color:var(--red-ink);line-height:1.45;">' +
+                    pick('High-frequency aliasing + multilingual tokens broke Japanese particles and words completely.', '高域折り返し雑音と他言語トークンの混在で、日本語の助詞も単語も読めない状態だった。') +
+                  '</p>' +
+                '</div>' +
+
+                '<div class="asr-card is-good" data-in style="--d:200ms">' +
+                  '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">' +
+                    '<div class="kicker" style="color:var(--green);">' + pick('AFTER · IDEAL VOICE INPUT WORKFLOW', '改善後 · 目指す理想的な音声入力（実用例）') + '</div>' +
+                    '<div style="display:flex;align-items:baseline;gap:8px;">' +
+                      '<span class="asr-metric" id="js-asr-ms">0 ms</span>' +
+                      '<span style="font-size:14px;font-weight:700;color:var(--green-ink);">CPU</span>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div style="display:flex;flex-direction:column;gap:12px;">' +
+                    '<div class="ideal-card">' +
+                      '<div style="font-family:var(--font-mono);font-size:12.5px;font-weight:700;color:var(--sub);">' + pick('USE CASE 01 · WORK CLOCK-IN', '実用例 01 · バイト打刻・開始報告') + '</div>' +
+                      '<div class="ideal-quote">「これからアノテーションバイトをはじめます」</div>' +
+                      '<div class="ideal-chips">' +
+                        '<span class="ideal-chip">→ Calendar</span>' +
+                        '<span class="ideal-chip">→ Slack</span>' +
+                        '<span class="ideal-chip">→ Webhook</span>' +
+                      '</div>' +
+                    '</div>' +
+                    '<div class="ideal-card">' +
+                      '<div style="font-family:var(--font-mono);font-size:12.5px;font-weight:700;color:var(--sub);">' + pick('USE CASE 02 · TASK TO AI AGENT', '実用例 02 · 思考メモを AI へ直接指示') + '</div>' +
+                      '<div class="ideal-quote">「' + pick('Organize slide 6 into a pipeline diagram and real examples.', '6枚目の構成をパイプライン図解と理想入力の実用例に整理して') + '」</div>' +
+                      '<div class="ideal-chips">' +
+                        '<span class="ideal-chip">→ Gemini</span>' +
+                        '<span class="ideal-chip">→ Claude</span>' +
+                        '<span class="ideal-chip">→ Clipboard</span>' +
+                      '</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<p style="margin:0;font-size:15.5px;color:var(--green-ink);line-height:1.4;">' +
+                    pick('On-device ReazonSpeech already hits clean Japanese grammar in 355–472ms (e.g. "これからハノテーション..."); the target AI polishes minor katakana jargon.', '実機では「うわあっマイクテスト…」「これからハノテーションの作業を始めます」を 355–472 ms で取得。渡した先の AI が文脈でカタカナ語を仕上げる理想形へ。') +
+                  '</p>' +
                 '</div>' +
               '</div>' +
-              '<div class="kicker" style="color:var(--faint);">' + pick('MEASURED FROM DEVICE FILES/RECORDINGS_META.JSON', '実機 recordings_meta.json の実測ログより（Nothing Phone 3a）') + '</div>' +
+              '<div class="kicker" style="color:var(--faint);">' + pick('DEVICE LOGS MEASURED IN FILES/RECORDINGS_META.JSON · NOTHING PHONE (3A)', '実測ログ（recordings_meta.json）＋ 後段 AI 文脈補完による運用イメージ') + '</div>' +
             '</div>'
           );
         },
@@ -1822,57 +2434,103 @@
       {
         id: 'f08',
         num: '08',
-        title: { en: 'Scope & One Bigger Possibility', ja: '動く境界 ＆ これからの可能性' },
-        sub: { en: 'Own your physical AI button.', ja: 'メーカー固定のボタンを、好きな AI へ繋げる開かれた入口へ。' },
+        title: { en: 'Scope & Interactive Ecosystem', ja: '動く境界 ＆ エコシステム全体像' },
+        sub: { en: 'Own your physical AI button — open to every agent and tool.', ja: 'メーカー固定の物理ボタンを開放し、すべての AI とツールを繋ぐ' },
         note: {
-          en: 'All recording, Bluetooth mic switching, offline Japanese ASR, and intent/Webhook dispatch run locally. In the future, vendor hardware keys can become an open user-owned trigger layer for local LLMs, fieldwork logs, and MCP workflows.',
-          ja: '端末ローカルでの実動作範囲と外部AIアプリの境界を明示し、「専用AIボタンの開放」という今後の可能性を提示する最終スライド。'
+          en: 'You can drag or hover any AI agent or tool node in this graph. Everything from capture, Bluetooth switching, offline Japanese ASR, to intent/Webhook dispatch runs locally on-device—opening the hardware button to any AI, tool, local LLM, or fieldwork workflow.',
+          ja: 'グラフ上のアイコンはホバーやドラッグで動かせます。録音・マイク切替・日本語オフライン認識・AI 直行送信までが端末ローカル実動作で、メーカー固定の物理キーを好きな AI・業務ツール・ローカル LLM へ接続できる将来像を示します。'
+        },
+        getGraphNodes: function () {
+          var geminiSvg = '<svg class="g-node-icon" viewBox="0 0 24 24"><defs><linearGradient id="gGem" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#4285F4"/><stop offset="55%" stop-color="#9B72CB"/><stop offset="100%" stop-color="#D96570"/></linearGradient></defs><path fill="url(#gGem)" d="M12 1.5C12.7 7.6 16.4 11.3 22.5 12c-6.1.7-9.8 4.4-10.5 10.5-.7-6.1-4.4-9.8-10.5-10.5 6.1-.7 9.8-4.4 10.5-10.5Z"/></svg>';
+          var gptSvg = '<svg class="g-node-icon" viewBox="0 0 24 24" fill="none" stroke="#10A37F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l7 4M12 12l-7 4M5 8l7 4 7-4"/></svg>';
+          var claudeSvg = '<svg class="g-node-icon" viewBox="0 0 24 24"><path fill="#D97757" d="M12 2l2.1 6.7 6.5-2.6-3.9 5.9 5.5 4.2-6.9-.6.7 6.9-4-5.7-4 5.7.7-6.9-6.9.6 5.5-4.2-3.9-5.9 6.5 2.6z"/></svg>';
+          return [
+            { id: 'gemini', layer: 'ai', x: 495, y: 180, parent: 'hub', title: 'Gemini', sub: pick('Direct Intent', 'アプリ直送り'), svg: geminiSvg },
+            { id: 'muse', layer: 'ai', x: 836, y: 108, parent: 'hub', title: 'Muse', sub: pick('Personal AI', '常駐 AI'), icon: 'assets/icons/muse.png' },
+            { id: 'chatgpt', layer: 'ai', x: 1177, y: 180, parent: 'hub', title: 'ChatGPT', sub: pick('Voice & Prompt', 'プロンプト直送り'), svg: gptSvg },
+            { id: 'claude', layer: 'ai', x: 495, y: 410, parent: 'hub', title: 'Claude', sub: pick('Thinking & Code', '思考・開発メモ'), svg: claudeSvg },
+            { id: 'dots', layer: 'ai', x: 836, y: 482, parent: 'hub', title: 'Dots', sub: pick('Workflow Agent', '自動化エージェント'), icon: 'assets/icons/dots.png' },
+            { id: 'hermes', layer: 'ai', x: 1177, y: 410, parent: 'hub', title: 'Hermes', sub: pick('MCP Dispatcher', 'マルチ連携'), icon: 'assets/icons/hermes.png' },
+
+            { id: 'calendar', layer: 'digital', x: 175, y: 115, parent: 'gemini', title: 'Calendar', tag: pick('Clock-in', '打刻・予定'), icon: 'assets/icons/calendar.png' },
+            { id: 'slack', layer: 'digital', x: 145, y: 295, parent: 'gemini', title: 'Slack', tag: pick('Team Share', '共有'), icon: 'assets/icons/slack.png' },
+            { id: 'gmail', layer: 'digital', x: 175, y: 475, parent: 'claude', title: 'Gmail', tag: pick('Draft', '下書き'), icon: 'assets/icons/gmail.png' },
+            { id: 'tailscale', layer: 'wearable', x: 515, y: 48, parent: 'muse', title: 'Tailscale', tag: pick('Local LLM', '自宅ローカルLLM'), icon: 'assets/icons/tailscale.png' },
+            { id: 'health', layer: 'wearable', x: 1157, y: 48, parent: 'muse', title: pick('Field / Care', '現場・介護'), tag: pick('Hands-free', '音声記録'), icon: 'assets/icons/health.png' },
+            { id: 'github', layer: 'digital', x: 1497, y: 175, parent: 'chatgpt', title: 'GitHub', tag: 'Issue', icon: 'assets/icons/github.png' },
+            { id: 'drive', layer: 'digital', x: 1497, y: 415, parent: 'hermes', title: 'Drive', tag: pick('.m4a Archive', '音声保存'), icon: 'assets/icons/drive.png' }
+          ];
         },
         render: function () {
           var h = pair('Own your physical <span class="hl hl-red">AI button.</span>', '物理 AI ボタンを、<span class="hl hl-red">自分の手に。</span>');
+          var nodes = this.getGraphNodes();
           return (
             '<div class="frame-pad">' +
-              '<div class="scope-strip" data-in style="--d:0ms">' +
-                '<div class="scope-box is-work">' +
-                  '<div class="kicker" style="color:var(--green);">' + pick('WORKING ON-DEVICE (KOTLIN / SHERPA-ONNX)', '端末ローカルで実動作（KOTLIN / SHERPA-ONNX）') + '</div>' +
-                  '<div style="font-size:20px;font-weight:700;color:var(--green-ink);">' +
-                    pick('.m4a Capture · 25Hz Hybrid Meter · BT/Built-in Mic Routing · Sinc PCM · ReazonSpeech (JA) · Clipboard · Intent / Webhook',
-                         '.m4a録音 · 25Hz波形 · BTマイク切替 · Sincデコード · ReazonSpeech日本語認識 · 自動コピー · AI直送り/Webhook') +
-                  '</div>' +
+              '<div class="f08-top" data-in style="--d:0ms">' +
+                '<div>' +
+                  '<div class="kicker is-red">' + pick('07 / SCOPE &amp; ONE BIGGER POSSIBILITY', '07 / 動作境界 ＆ これからの可能性') + '</div>' +
+                  '<h2 class="headline" style="font-size:60px;">' + h.main + '</h2>' +
                 '</div>' +
-                '<div class="scope-box is-ext">' +
-                  '<div class="kicker" style="color:var(--blue);">' + pick('EXTERNAL SCOPE', '外部アプリ・サーバー側（範囲外）') + '</div>' +
-                  '<div style="font-size:20px;font-weight:700;color:var(--blue-ink);">' +
-                    pick('Final Send & LLM Reply (Gemini / ChatGPT / Claude) · Webhook Server',
-                         '受け取り先AIアプリでの応答生成 · 外部Webhookサーバー処理') +
+                '<div class="scope-strip">' +
+                  '<div class="scope-box is-work">' +
+                    '<div class="kicker" style="color:var(--green);font-size:13px;">' + pick('WORKING ON-DEVICE', '端末ローカルで実動作（KOTLIN / SHERPA-ONNX）') + '</div>' +
+                    '<div style="font-size:15.5px;font-weight:700;color:var(--green-ink);line-height:1.35;">' +
+                      pick('.m4a · 25Hz Meter · BT Mic · Sinc PCM · ReazonSpeech (JA) · AI Dispatch',
+                           '.m4a録音 · 25Hz波形 · BTマイク · Sincデコード · ReazonSpeech · AI直送り') +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="scope-box is-ext">' +
+                    '<div class="kicker" style="color:var(--blue);font-size:13px;">' + pick('EXTERNAL SCOPE', '外部アプリ・サーバー（範囲外）') + '</div>' +
+                    '<div style="font-size:15.5px;font-weight:700;color:var(--blue-ink);line-height:1.35;">' +
+                      pick('LLM Reply (Gemini / GPT / Claude) · Webhook Server',
+                           '各 AI アプリ側の応答生成 · 外部 Webhook 先') +
+                    '</div>' +
                   '</div>' +
                 '</div>' +
               '</div>' +
 
-              '<div class="possibility-stage">' +
-                '<svg viewBox="0 0 1400 440" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">' +
-                  '<line x1="700" y1="205" x2="250" y2="85" stroke="#dedcd3" stroke-width="2" stroke-dasharray="8 8"/>' +
-                  '<line x1="700" y1="205" x2="1150" y2="85" stroke="#dedcd3" stroke-width="2" stroke-dasharray="8 8"/>' +
-                  '<line x1="700" y1="205" x2="250" y2="340" stroke="#dedcd3" stroke-width="2" stroke-dasharray="8 8"/>' +
-                  '<line x1="700" y1="205" x2="1150" y2="340" stroke="#dedcd3" stroke-width="2" stroke-dasharray="8 8"/>' +
-                  '<circle r="6" fill="#e32626"><animateMotion dur="2.4s" repeatCount="indefinite" path="M 700,205 L 250,85"/></circle>' +
-                  '<circle r="6" fill="#2b62a0"><animateMotion dur="2.6s" repeatCount="indefinite" path="M 700,205 L 1150,85"/></circle>' +
-                  '<circle r="6" fill="#2f7d4a"><animateMotion dur="2.8s" repeatCount="indefinite" path="M 700,205 L 250,340"/></circle>' +
-                  '<circle r="6" fill="#e32626"><animateMotion dur="2.2s" repeatCount="indefinite" path="M 700,205 L 1150,340"/></circle>' +
+              '<div class="f08-graph" id="js-f08-graph" data-in style="--d:80ms">' +
+                '<svg class="f08-svg" id="js-f08-svg" viewBox="0 0 1672 590">' +
+                  '<ellipse class="g-ring" cx="836" cy="295" rx="390" ry="185" />' +
+                  '<ellipse class="g-ring" cx="836" cy="295" rx="695" ry="255" />' +
+                  '<g id="js-f08-edges"></g>' +
+                  '<g id="js-f08-pulses"></g>' +
                 '</svg>' +
-                '<div class="orbit-node" style="left:90px;top:46px;" data-in style="--d:100ms">' + pick('Any AI Agent', '好きな AI エージェント') + '</div>' +
-                '<div class="orbit-node" style="right:90px;top:46px;" data-in style="--d:140ms">' + pick('Local LLM / Privacy', 'ローカル LLM・プライバシー') + '</div>' +
-                '<div class="orbit-node" style="left:80px;bottom:34px;" data-in style="--d:180ms">' + pick('Care &amp; Hands-free Fieldwork', '介護・現場のハンズフリー記録') + '</div>' +
-                '<div class="orbit-node" style="right:80px;bottom:34px;" data-in style="--d:220ms">' + pick('Webhook → Calendar / MCP', 'Webhook → カレンダー / MCP') + '</div>' +
-
-                '<img class="app-icon-img" data-k="app-icon" src="assets/app-icon.png" width="136" height="136" alt="QuickRec Icon" data-in style="--d:60ms" />' +
-                '<div class="kicker is-red" data-in style="--d:100ms">' + pick('07 / ONE BIGGER POSSIBILITY', '07 / これからの可能性') + '</div>' +
-                '<h2 class="headline" style="font-size:84px;" data-in style="--d:140ms">' + h.main + '</h2>' +
-                '<p class="subline" style="margin-top:0;font-size:26px;" data-in style="--d:180ms">' + h.sub + '</p>' +
+                '<div class="f08-hub">' +
+                  '<img class="app-icon-img" data-k="app-icon" src="assets/app-icon.png" width="124" height="124" alt="QuickRec Icon" />' +
+                  '<span class="f08-hub-badge">QuickRec v0.6.0</span>' +
+                '</div>' +
+                '<div class="f08-nodes">' +
+                  nodes.map(function (n) {
+                    var iconHtml = n.svg
+                      ? n.svg
+                      : '<img class="g-node-icon" src="' + n.icon + '" alt="' + n.title + '" draggable="false" />';
+                    if (n.layer === 'ai') {
+                      return (
+                        '<div class="g-node g-layer-ai" data-nid="' + n.id + '" style="left:' + n.x + 'px;top:' + n.y + 'px;">' +
+                          '<div class="g-icon-plate">' + iconHtml + '</div>' +
+                          '<div class="g-node-body">' +
+                            '<div class="g-node-title">' + n.title + '</div>' +
+                            '<div class="g-node-sub">' + n.sub + '</div>' +
+                          '</div>' +
+                        '</div>'
+                      );
+                    }
+                    var cls = n.layer === 'wearable' ? 'g-layer-wearable' : 'g-layer-digital';
+                    return (
+                      '<div class="g-node ' + cls + '" data-nid="' + n.id + '" style="left:' + n.x + 'px;top:' + n.y + 'px;">' +
+                        '<div class="g-icon-plate is-round">' + iconHtml + '</div>' +
+                        '<span class="g-node-title">' + n.title + '</span>' +
+                        '<span class="g-node-tag">' + n.tag + '</span>' +
+                      '</div>'
+                    );
+                  }).join('') +
+                '</div>' +
+                '<div class="f08-hint">' + pick('Hover to spotlight · Drag nodes (spring physics)', 'ホバーでハイライト · 各ノードはドラッグで動かせます') + '</div>' +
               '</div>' +
 
-              '<div style="display:flex;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px solid var(--rule);">' +
-                '<div style="font-size:20px;color:var(--sub);">' + pick('QuickRec v0.6.0 · Open Source Android Prototype', 'QuickRec v0.6.0 · オープンソース Android プロトタイプ') + '</div>' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--rule);flex-shrink:0;">' +
+                '<div style="font-size:19px;color:var(--sub);">' + pick('QuickRec v0.6.0 · Open Source Android Prototype', 'QuickRec v0.6.0 · オープンソース Android プロトタイプ') + '</div>' +
                 '<div class="f01-links">' +
                   '<a class="pill-link" href="' + REPO_URL + '" target="_blank" rel="noopener">' + pick('GitHub Repo ↗', 'GitHub リポジトリ ↗') + '</a>' +
                   '<a class="pill-link is-red" href="' + APK_URL + '" target="_blank" rel="noopener">' + pick('Download v0.6.0 APK ↗', 'v0.6.0 APK をダウンロード ↗') + '</a>' +
@@ -1880,6 +2538,173 @@
               '</div>' +
             '</div>'
           );
+        },
+        mount: function (el) {
+          var graphEl = el.querySelector('#js-f08-graph');
+          var edgesLayer = el.querySelector('#js-f08-edges');
+          var pulsesLayer = el.querySelector('#js-f08-pulses');
+          if (!graphEl || !edgesLayer || !pulsesLayer) return null;
+
+          var SVG_NS = 'http://www.w3.org/2000/svg';
+          var HUB = { id: 'hub', x: 836, y: 295 };
+          var specs = this.getGraphNodes();
+          var map = { hub: HUB };
+          var stateList = [];
+          var edges = [];
+          var pulses = [];
+
+          specs.forEach(function (n, idx) {
+            var dom = el.querySelector('[data-nid="' + n.id + '"]');
+            var st = { id: n.id, layer: n.layer, parent: n.parent, ox: n.x, oy: n.y, x: n.x, y: n.y, vx: 0, vy: 0, drag: false, dom: dom };
+            map[n.id] = st;
+            stateList.push(st);
+          });
+
+          specs.forEach(function (n, idx) {
+            var a = map[n.parent] || HUB;
+            var b = map[n.id];
+            var line = document.createElementNS(SVG_NS, 'line');
+            line.setAttribute('class', 'f08-edge');
+            var stroke = n.layer === 'ai' ? '#2b62a0' : (n.layer === 'wearable' ? '#8a4f9e' : '#2f7d4a');
+            line.setAttribute('stroke', stroke);
+            line.setAttribute('stroke-width', n.layer === 'ai' ? '2.2' : '1.8');
+            line.setAttribute('stroke-opacity', n.layer === 'wearable' ? '0.45' : '0.35');
+            if (n.layer === 'wearable') line.setAttribute('stroke-dasharray', '6 5');
+            edgesLayer.appendChild(line);
+            edges.push({ a: a, b: b, line: line, baseW: n.layer === 'ai' ? 2.2 : 1.8, baseOp: n.layer === 'wearable' ? 0.45 : 0.35 });
+
+            if (n.layer === 'ai') {
+              var c = document.createElementNS(SVG_NS, 'circle');
+              c.setAttribute('r', '4.5');
+              c.setAttribute('fill', '#e32626');
+              c.setAttribute('opacity', '0.88');
+              pulsesLayer.appendChild(c);
+              pulses.push({ a: a, b: b, circle: c, phase: idx / 6 });
+            }
+          });
+
+          function setHover(activeId) {
+            if (!activeId) {
+              graphEl.classList.remove('has-hover');
+              stateList.forEach(function (s) { if (s.dom) s.dom.classList.remove('is-hovered', 'is-linked'); });
+              edges.forEach(function (e) {
+                e.line.setAttribute('stroke-opacity', String(e.baseOp));
+                e.line.setAttribute('stroke-width', String(e.baseW));
+              });
+              return;
+            }
+            graphEl.classList.add('has-hover');
+            var linked = new Set([activeId]);
+            edges.forEach(function (e) {
+              if (e.a.id === activeId || e.b.id === activeId) {
+                linked.add(e.a.id);
+                linked.add(e.b.id);
+              }
+            });
+            stateList.forEach(function (s) {
+              if (!s.dom) return;
+              s.dom.classList.toggle('is-hovered', s.id === activeId);
+              s.dom.classList.toggle('is-linked', s.id !== activeId && linked.has(s.id));
+            });
+            edges.forEach(function (e) {
+              var hit = e.a.id === activeId || e.b.id === activeId;
+              e.line.setAttribute('stroke-opacity', hit ? '0.92' : '0.12');
+              e.line.setAttribute('stroke-width', hit ? '3.2' : String(e.baseW));
+            });
+          }
+
+          var dragging = null;
+          var startX = 0, startY = 0, origX = 0, origY = 0;
+
+          stateList.forEach(function (st) {
+            if (!st.dom) return;
+            st.dom.addEventListener('pointerenter', function () { if (!dragging) setHover(st.id); });
+            st.dom.addEventListener('pointerleave', function () { if (!dragging) setHover(null); });
+            st.dom.addEventListener('pointerdown', function (ev) {
+              ev.preventDefault();
+              ev.stopPropagation();
+              dragging = st;
+              st.drag = true;
+              st.vx = 0; st.vy = 0;
+              startX = ev.clientX;
+              startY = ev.clientY;
+              origX = st.x;
+              origY = st.y;
+              st.dom.classList.add('is-dragging');
+              setHover(st.id);
+            });
+          });
+
+          function onMove(ev) {
+            if (!dragging) return;
+            var sc = currentScale || 1;
+            var nx = origX + (ev.clientX - startX) / sc;
+            var ny = origY + (ev.clientY - startY) / sc;
+            dragging.x = Math.max(95, Math.min(1577, nx));
+            dragging.y = Math.max(32, Math.min(558, ny));
+          }
+
+          function onUp() {
+            if (!dragging) return;
+            dragging.drag = false;
+            if (dragging.dom) dragging.dom.classList.remove('is-dragging');
+            dragging = null;
+            setHover(null);
+          }
+
+          global.addEventListener('pointermove', onMove);
+          global.addEventListener('pointerup', onUp);
+          global.addEventListener('pointercancel', onUp);
+
+          var rafId = null;
+          var reduced = isReduced();
+          var startTime = performance.now();
+
+          function frame(now) {
+            var sec = (now - startTime) / 1000;
+            stateList.forEach(function (st) {
+              if (!st.drag) {
+                st.vx = (st.vx + (st.ox - st.x) * 0.09) * 0.78;
+                st.vy = (st.vy + (st.oy - st.y) * 0.09) * 0.78;
+                if (Math.abs(st.vx) < 0.02 && Math.abs(st.ox - st.x) < 0.05) { st.x = st.ox; st.vx = 0; }
+                else st.x += st.vx;
+                if (Math.abs(st.vy) < 0.02 && Math.abs(st.oy - st.y) < 0.05) { st.y = st.oy; st.vy = 0; }
+                else st.y += st.vy;
+              }
+              if (st.dom) {
+                st.dom.style.left = st.x.toFixed(1) + 'px';
+                st.dom.style.top = st.y.toFixed(1) + 'px';
+              }
+            });
+
+            edges.forEach(function (e) {
+              e.line.setAttribute('x1', e.a.x.toFixed(1));
+              e.line.setAttribute('y1', e.a.y.toFixed(1));
+              e.line.setAttribute('x2', e.b.x.toFixed(1));
+              e.line.setAttribute('y2', e.b.y.toFixed(1));
+            });
+
+            if (!reduced) {
+              pulses.forEach(function (p) {
+                var u = (sec * 0.42 + p.phase) % 1;
+                var px = p.a.x + (p.b.x - p.a.x) * u;
+                var py = p.a.y + (p.b.y - p.a.y) * u;
+                p.circle.setAttribute('cx', px.toFixed(1));
+                p.circle.setAttribute('cy', py.toFixed(1));
+              });
+            }
+
+            rafId = global.requestAnimationFrame(frame);
+          }
+
+          rafId = global.requestAnimationFrame(frame);
+
+          return function () {
+            if (rafId) global.cancelAnimationFrame(rafId);
+            global.removeEventListener('pointermove', onMove);
+            global.removeEventListener('pointerup', onUp);
+            global.removeEventListener('pointercancel', onUp);
+          };
         }
       }
     ];
@@ -2083,7 +2908,7 @@
     var tx = null, ty = null, tBlock = false;
     document.addEventListener('touchstart', function (e) {
       if (e.touches.length !== 1) return;
-      tBlock = Boolean(e.target && e.target.closest('button, a, #hud, #notes-drawer, #overview, .sidekey-stage'));
+      tBlock = Boolean(e.target && e.target.closest('button, a, #hud, #notes-drawer, #overview, .sidekey-stage, .chat-scroll, .g-node, .f08-graph'));
       tx = e.touches[0].clientX; ty = e.touches[0].clientY;
     }, { passive: true });
     document.addEventListener('touchend', function (e) {
