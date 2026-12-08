@@ -96,6 +96,7 @@ import com.novelsavage.quickrec.recording.QuickRecForegroundService
 import com.novelsavage.quickrec.recording.RecordingState
 import com.novelsavage.quickrec.share.ShareHelper
 import com.novelsavage.quickrec.stt.AndroidSpeechTranscriber
+import com.novelsavage.quickrec.stt.ReazonSpeechTranscriber
 import com.novelsavage.quickrec.stt.SenseVoiceTranscriber
 import com.novelsavage.quickrec.stt.SpeechTranscriber
 import com.novelsavage.quickrec.ui.components.DotMatrixClock
@@ -183,6 +184,7 @@ private fun QuickRecHomeScreen(refreshTick: Int) {
     var isAccessibilityEnabled by remember {
         mutableStateOf(accessibilityConnected || checkAccessibilityEnabled(context))
     }
+    var reazonReady by remember { mutableStateOf(ReazonSpeechTranscriber.isModelReady(context)) }
     var senseVoiceReady by remember { mutableStateOf(SenseVoiceTranscriber.isModelReady(context)) }
     var osSttAvailable by remember { mutableStateOf(AndroidSpeechTranscriber.isAvailable(context)) }
 
@@ -205,6 +207,7 @@ private fun QuickRecHomeScreen(refreshTick: Int) {
         hasBluetoothPermission = checkBluetoothPermission(context)
         isDefaultAssistant = checkDefaultAssistant(context)
         isAccessibilityEnabled = accessibilityConnected || checkAccessibilityEnabled(context)
+        reazonReady = ReazonSpeechTranscriber.isModelReady(context)
         senseVoiceReady = SenseVoiceTranscriber.isModelReady(context)
         osSttAvailable = AndroidSpeechTranscriber.isAvailable(context)
         AudioInputMonitor.refresh(context)
@@ -386,6 +389,7 @@ private fun QuickRecHomeScreen(refreshTick: Int) {
                         .size(40.dp)
                         .clip(CircleShape)
                         .clickable {
+                            reazonReady = ReazonSpeechTranscriber.isModelReady(context)
                             senseVoiceReady = SenseVoiceTranscriber.isModelReady(context)
                             showSettingsSheet = true
                         },
@@ -652,8 +656,10 @@ private fun QuickRecHomeScreen(refreshTick: Int) {
         ) {
             SettingsSheetContent(
                 settings = settings,
+                reazonReady = reazonReady,
                 senseVoiceReady = senseVoiceReady,
                 osSttAvailable = osSttAvailable,
+                reazonPath = ReazonSpeechTranscriber.modelDir(context).absolutePath,
                 senseVoicePath = SenseVoiceTranscriber.modelDir(context).absolutePath,
                 hasMicPermission = hasMicPermission,
                 hasNotificationPermission = hasNotificationPermission,
@@ -937,8 +943,10 @@ private fun HistorySheetContent(
 @Composable
 private fun SettingsSheetContent(
     settings: QuickRecSettings,
+    reazonReady: Boolean,
     senseVoiceReady: Boolean,
     osSttAvailable: Boolean,
+    reazonPath: String,
     senseVoicePath: String,
     hasMicPermission: Boolean,
     hasNotificationPermission: Boolean,
@@ -1009,6 +1017,7 @@ private fun SettingsSheetContent(
                     Text("音声認識エンジン", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
                     BoolStatusChip(
                         ok = when (settings.sttEngine) {
+                            SttEngine.REAZON_JA -> reazonReady
                             SttEngine.SENSE_VOICE -> senseVoiceReady
                             SttEngine.ANDROID_OS -> osSttAvailable
                             SttEngine.OFF -> true
@@ -1018,40 +1027,55 @@ private fun SettingsSheetContent(
                     )
                 }
 
-                Row(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    SttEngine.entries.forEach { engine ->
-                        val selected = engine == settings.sttEngine
-                        val shortLabel = when (engine) {
-                            SttEngine.SENSE_VOICE -> "SenseVoice"
-                            SttEngine.ANDROID_OS -> "OS標準"
-                            SttEngine.OFF -> "オフ"
-                        }
-                        Surface(
-                            onClick = { onSelectSttEngine(engine) },
-                            shape = RoundedCornerShape(10.dp),
-                            color = if (selected) TextPrimary else PureBlack,
-                            border = BorderStroke(1.dp, if (selected) TextPrimary else BorderSubtle),
-                            modifier = Modifier.weight(1f),
+                    SttEngine.entries.chunked(2).forEach { rowEngines ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Box(
-                                modifier = Modifier.padding(vertical = 10.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(
-                                    text = shortLabel,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = if (selected) PureBlack else TextSecondary,
-                                )
+                            rowEngines.forEach { engine ->
+                                val selected = engine == settings.sttEngine
+                                val shortLabel = when (engine) {
+                                    SttEngine.REAZON_JA -> "日本語特化 (Reazon)"
+                                    SttEngine.SENSE_VOICE -> "SenseVoice"
+                                    SttEngine.ANDROID_OS -> "OS標準"
+                                    SttEngine.OFF -> "オフ"
+                                }
+                                Surface(
+                                    onClick = { onSelectSttEngine(engine) },
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (selected) TextPrimary else PureBlack,
+                                    border = BorderStroke(1.dp, if (selected) TextPrimary else BorderSubtle),
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Box(
+                                        modifier = Modifier.padding(vertical = 10.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Text(
+                                            text = shortLabel,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = if (selected) PureBlack else TextSecondary,
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
                 }
 
-                if (settings.sttEngine == SttEngine.SENSE_VOICE && !senseVoiceReady) {
+                if (settings.sttEngine == SttEngine.REAZON_JA && !reazonReady) {
+                    Text(
+                        text = "配置先: $reazonPath (encoder/decoder/joiner + tokens.txt)",
+                        fontSize = 10.sp,
+                        fontFamily = FontFamily.Monospace,
+                        color = TextSecondary,
+                    )
+                } else if (settings.sttEngine == SttEngine.SENSE_VOICE && !senseVoiceReady) {
                     Text(
                         text = "配置先: $senseVoicePath (model.int8.onnx + tokens.txt)",
                         fontSize = 10.sp,

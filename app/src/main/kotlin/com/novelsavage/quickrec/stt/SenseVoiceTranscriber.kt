@@ -111,7 +111,7 @@ object SenseVoiceTranscriber {
                         useInverseTextNormalization = true,
                     ),
                     tokens = tokensFile.absolutePath,
-                    numThreads = 2,
+                    numThreads = 4,
                     provider = "cpu",
                     debug = false,
                 ),

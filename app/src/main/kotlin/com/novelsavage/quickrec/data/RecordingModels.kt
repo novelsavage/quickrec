@@ -52,13 +52,14 @@ enum class SttEngine(
     val id: String,
     val label: String,
 ) {
+    REAZON_JA("reazon_ja", "ReazonSpeech (日本語)"),
     SENSE_VOICE("sense_voice", "SenseVoice-Small"),
     ANDROID_OS("android_os", "OS標準 (Android)"),
     OFF("off", "オフ");
 
     companion object {
         fun fromId(id: String?): SttEngine {
-            return entries.firstOrNull { it.id == id } ?: SENSE_VOICE
+            return entries.firstOrNull { it.id == id } ?: REAZON_JA
         }
     }
 }
@@ -110,7 +111,7 @@ data class KeyBinding(
 data class QuickRecSettings(
     val postAction: PostRecordAction = PostRecordAction.SHARE,
     val micPreference: MicPreference = MicPreference.AUTO,
-    val sttEngine: SttEngine = SttEngine.SENSE_VOICE,
+    val sttEngine: SttEngine = SttEngine.REAZON_JA,
     val autoCopyTranscript: Boolean = true,
     val webhookUrl: String = "",
     val webhookAuthToken: String = "",

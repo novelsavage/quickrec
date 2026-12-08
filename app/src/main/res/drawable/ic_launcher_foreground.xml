@@ -4,22 +4,21 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Nothing Phone (3a) 右側面ストレートフレーム境界線 -->
+    <!-- 下レイヤー 1：上・電源ボタン（輪郭線の下から突き出るフラット形状） -->
+    <path
+        android:fillColor="#E4E4E7"
+        android:pathData="M 75,31.0 h 2.8 a 1.0,1.0 0 0,1 1.0,1.0 v 14.8 a 1.0,1.0 0 0,1 -1.0,1.0 h -2.8 z" />
+    <!-- 下レイヤー 2：下・Essential Key（輪郭線の下から突き出る丸カプセル形状） -->
+    <path
+        android:fillColor="#E32626"
+        android:pathData="M 75,59.6 h 2.7 a 1.7,1.7 0 0,1 1.7,1.7 v 7.8 a 1.7,1.7 0 0,1 -1.7,1.7 h -2.7 z" />
+    <!-- 上レイヤー：Nothing Phone (3a) 右側面輪郭線（ボタン根本の上を完全に覆う） -->
     <path
         android:fillColor="#00000000"
         android:pathData="M 75,0 L 75,108"
-        android:strokeAlpha="0.55"
-        android:strokeColor="#FFFFFF"
+        android:strokeColor="#8E8E94"
         android:strokeWidth="2.0" />
-    <!-- 上：電源ボタン（フラット・やや長め：実測比 9.2% of H -> 16.8dp） -->
-    <path
-        android:fillColor="#E4E4E7"
-        android:pathData="M 75,31.0 h 1.8 a 1.0,1.0 0 0,1 1.0,1.0 v 14.8 a 1.0,1.0 0 0,1 -1.0,1.0 h -1.8 z" />
-    <!-- 下：Essential Key（丸みカプセル・実測比 6.2% of H -> 11.2dp） -->
-    <path
-        android:fillColor="#E32626"
-        android:pathData="M 75,59.6 h 1.7 a 1.7,1.7 0 0,1 1.7,1.7 v 7.8 a 1.7,1.7 0 0,1 -1.7,1.7 h -1.7 z" />
-    <!-- 画面側 録音波形 5 本（フラット丸端） -->
+    <!-- 画面側 録音波形 5 本 -->
     <path
         android:fillColor="#00000000"
         android:pathData="M 30,48 L 30,60"

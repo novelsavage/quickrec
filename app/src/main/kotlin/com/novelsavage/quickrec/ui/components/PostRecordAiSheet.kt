@@ -203,12 +203,23 @@ fun PostRecordAiSheet(
                     }
                 }
 
-                // 2エンジン比較ショートカット
+                // 比較再変換ショートカット
                 if (!isRetryingStt) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        if (item.transcriptEngine != "ReazonSpeech (日本語)") {
+                            Text(
+                                text = "日本語特化で変換",
+                                fontSize = 11.sp,
+                                color = Color(0xCCFFFFFF),
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .clickable { onRetryEngine(SttEngine.REAZON_JA) }
+                                    .padding(vertical = 2.dp),
+                            )
+                        }
                         if (item.transcriptEngine != "SenseVoice-Small") {
                             Text(
                                 text = "SenseVoiceで変換",

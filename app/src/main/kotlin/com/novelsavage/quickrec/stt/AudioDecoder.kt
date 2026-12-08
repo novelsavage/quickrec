@@ -10,7 +10,11 @@ import java.io.File
 import java.io.FileOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.floor
+import kotlin.math.sin
 
 data class DecodedPcm(
     val samples: FloatArray,
@@ -133,7 +137,8 @@ object AudioDecoder {
                 }
             }
 
-            val mono16k = resampleLinear(rawMonoSamples, srcSampleRate, TARGET_SAMPLE_RATE)
+            val resampled = resampleWithLowPass(rawMonoSamples, srcSampleRate, TARGET_SAMPLE_RATE)
+            val mono16k = normalizeAndPad(resampled, TARGET_SAMPLE_RATE)
             writePcm16BitLe(pcmFile, mono16k)
             return DecodedPcm(
                 samples = mono16k,
@@ -150,7 +155,7 @@ object AudioDecoder {
         }
     }
 
-    private fun resampleLinear(
+    internal fun resampleWithLowPass(
         input: List<Float>,
         srcRate: Int,
         dstRate: Int,
@@ -162,13 +167,59 @@ object AudioDecoder {
         val ratio = srcRate.toDouble() / dstRate.toDouble()
         val outLen = ((input.size.toDouble() / ratio).toInt()).coerceAtLeast(1)
         val out = FloatArray(outLen)
-        val lastIdx = input.lastIndex
+        val radius = 6
+        val cutoffRatio = minOf(0.45 * dstRate.toDouble() / srcRate.toDouble(), 0.45)
+
         for (i in 0 until outLen) {
-            val pos = i * ratio
-            val idx0 = floor(pos).toInt().coerceIn(0, lastIdx)
-            val idx1 = (idx0 + 1).coerceAtMost(lastIdx)
-            val frac = (pos - idx0).toFloat()
-            out[i] = input[idx0] * (1f - frac) + input[idx1] * frac
+            val center = i * ratio
+            val baseIdx = floor(center).toInt()
+            var acc = 0.0
+            var weightSum = 0.0
+            for (k in -radius..radius) {
+                val sampleIdx = (baseIdx + k).coerceIn(0, input.lastIndex)
+                val delta = center - (baseIdx + k)
+                val sinc = if (abs(delta) < 1e-6) {
+                    2.0 * cutoffRatio
+                } else {
+                    val x = 2.0 * PI * cutoffRatio * delta
+                    sin(x) / (PI * delta)
+                }
+                val u = delta / radius.toDouble()
+                val window = if (abs(u) >= 1.0) {
+                    0.0
+                } else {
+                    0.5 * (1.0 + cos(PI * u))
+                }
+                val w = sinc * window
+                acc += input[sampleIdx] * w
+                weightSum += w
+            }
+            val valOut = if (weightSum > 1e-6) {
+                (acc / weightSum).toFloat()
+            } else {
+                input[baseIdx.coerceIn(0, input.lastIndex)]
+            }
+            out[i] = valOut.coerceIn(-1f, 1f)
+        }
+        return out
+    }
+
+    internal fun normalizeAndPad(samples: FloatArray, sampleRate: Int): FloatArray {
+        if (samples.isEmpty()) return samples
+        var peak = 0f
+        for (s in samples) {
+            val a = abs(s)
+            if (a > peak) peak = a
+        }
+        val gain = if (peak in 0.03f..0.65f) {
+            (0.75f / peak).coerceAtMost(4.0f)
+        } else {
+            1f
+        }
+        val padSamples = ((sampleRate.toLong() * 35L) / 100L).toInt().coerceAtLeast(0)
+        val out = FloatArray(samples.size + padSamples * 2)
+        for (i in samples.indices) {
+            out[padSamples + i] = (samples[i] * gain).coerceIn(-1f, 1f)
         }
         return out
     }

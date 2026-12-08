@@ -5,13 +5,18 @@ import com.novelsavage.quickrec.data.AudioInputOption
 import com.novelsavage.quickrec.data.KeyBinding
 import com.novelsavage.quickrec.data.MicPreference
 import com.novelsavage.quickrec.data.RecordingFormatters
+import com.novelsavage.quickrec.data.SttEngine
 import com.novelsavage.quickrec.recording.AudioInputMonitor
 import com.novelsavage.quickrec.recording.RelativeAmplitudeMeter
+import com.novelsavage.quickrec.stt.AudioDecoder
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.sin
 
 class KeyBindingAndWebhookTest {
 
@@ -195,5 +200,52 @@ class KeyBindingAndWebhookTest {
             speechAboveNoise = maxOf(speechAboveNoise, meter.process(2200))
         }
         assertTrue("Speech above noisy floor should exceed 0.50, got $speechAboveNoise", speechAboveNoise > 0.50f)
+    }
+
+    @Test
+    fun `SttEngine fromId defaults to REAZON_JA and resolves variants`() {
+        assertEquals(SttEngine.REAZON_JA, SttEngine.fromId(null))
+        assertEquals(SttEngine.REAZON_JA, SttEngine.fromId("unknown"))
+        assertEquals(SttEngine.REAZON_JA, SttEngine.fromId("reazon_ja"))
+        assertEquals(SttEngine.SENSE_VOICE, SttEngine.fromId("sense_voice"))
+        assertEquals(SttEngine.ANDROID_OS, SttEngine.fromId("android_os"))
+        assertEquals(SttEngine.OFF, SttEngine.fromId("off"))
+    }
+
+    @Test
+    fun `AudioDecoder resampleWithLowPass preserves 1kHz sine wave from 44100Hz to 16000Hz`() {
+        val srcRate = 44_100
+        val dstRate = 16_000
+        val durationSec = 0.2
+        val count = (srcRate * durationSec).toInt()
+        val input = List(count) { i ->
+            (0.5 * sin(2.0 * PI * 1000.0 * i / srcRate)).toFloat()
+        }
+        val resampled = AudioDecoder.resampleWithLowPass(input, srcRate, dstRate)
+        val expectedLen = (count.toDouble() / (srcRate.toDouble() / dstRate.toDouble())).toInt()
+        assertTrue("Expected ~${expectedLen} samples, got ${resampled.size}", abs(resampled.size - expectedLen) <= 2)
+
+        val peak = resampled.maxOf { abs(it) }
+        assertTrue("Expected preserved ~0.5 sine peak, got $peak", peak in 0.42f..0.55f)
+    }
+
+    @Test
+    fun `AudioDecoder normalizeAndPad pads silence and gently boosts quiet speech without boosting pure noise`() {
+        val sampleRate = 16_000
+        val expectedPad = (sampleRate * 35L / 100L).toInt()
+        val quietSpeech = FloatArray(1600) { i ->
+            if (i in 200..800) 0.10f else 0f
+        }
+        val normalized = AudioDecoder.normalizeAndPad(quietSpeech, sampleRate)
+        assertEquals(quietSpeech.size + expectedPad * 2, normalized.size)
+        assertEquals(0f, normalized.first(), 1e-6f)
+        assertEquals(0f, normalized.last(), 1e-6f)
+        val newPeak = normalized.maxOf { abs(it) }
+        assertTrue("Quiet speech (0.10) should be boosted toward 0.40, got $newPeak", newPeak in 0.38f..0.42f)
+
+        val nearSilence = FloatArray(1600) { 0.005f }
+        val silenceOut = AudioDecoder.normalizeAndPad(nearSilence, sampleRate)
+        val silencePeak = silenceOut.maxOf { abs(it) }
+        assertTrue("Pure background noise (0.005) should not be amplified, got $silencePeak", silencePeak < 0.01f)
     }
 }
