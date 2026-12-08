@@ -71,6 +71,9 @@ object WebhookUploader {
                 writeTextPart("recorded_at", toIso8601(item.createdAtMillis))
                 writeTextPart("duration_ms", item.durationMillis.toString())
                 writeTextPart("source", "quickrec_android")
+                if (!item.transcript.isNullOrBlank()) {
+                    writeTextPart("transcript", item.transcript)
+                }
 
                 val fileHeader = buildString {
                     append("--").append(boundary).append("\r\n")

@@ -12,6 +12,9 @@ object RecordingState {
     private val _isRecording = MutableStateFlow(false)
     val isRecording: StateFlow<Boolean> = _isRecording.asStateFlow()
 
+    private val _isTranscribing = MutableStateFlow(false)
+    val isTranscribing: StateFlow<Boolean> = _isTranscribing.asStateFlow()
+
     private val _elapsedMillis = MutableStateFlow(0L)
     val elapsedMillis: StateFlow<Long> = _elapsedMillis.asStateFlow()
 
@@ -39,6 +42,9 @@ object RecordingState {
     private val _pendingShareFilePath = MutableStateFlow<String?>(null)
     val pendingShareFilePath: StateFlow<String?> = _pendingShareFilePath.asStateFlow()
 
+    private val _activePostRecordItemId = MutableStateFlow<String?>(null)
+    val activePostRecordItemId: StateFlow<String?> = _activePostRecordItemId.asStateFlow()
+
     private val _statusBanner = MutableStateFlow<String?>(null)
     val statusBanner: StateFlow<String?> = _statusBanner.asStateFlow()
 
@@ -52,6 +58,10 @@ object RecordingState {
             _amplitude.value = 0f
             _amplitudeHistory.value = FLAT_WAVE
         }
+    }
+
+    fun setTranscribing(transcribing: Boolean) {
+        _isTranscribing.value = transcribing
     }
 
     fun updateMeter(elapsedMillis: Long, amplitude: Float) {
@@ -89,6 +99,14 @@ object RecordingState {
 
     fun clearShareRequest() {
         _pendingShareFilePath.value = null
+    }
+
+    fun openPostRecordSheet(itemId: String) {
+        _activePostRecordItemId.value = itemId
+    }
+
+    fun clearPostRecordSheet() {
+        _activePostRecordItemId.value = null
     }
 
     fun postBanner(message: String) {

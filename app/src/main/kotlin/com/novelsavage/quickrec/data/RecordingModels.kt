@@ -11,8 +11,8 @@ enum class PostRecordAction(
 ) {
     SHARE(
         id = "share",
-        label = "共有シートを開く",
-        overlayHint = "完了後に共有シートを開きます",
+        label = "AI直行シートを開く",
+        overlayHint = "完了後にAI直行シートを開きます",
     ),
     WEBHOOK(
         id = "webhook",
@@ -46,6 +46,30 @@ enum class MicPreference(
             return entries.firstOrNull { it.id == id } ?: AUTO
         }
     }
+}
+
+enum class SttEngine(
+    val id: String,
+    val label: String,
+) {
+    SENSE_VOICE("sense_voice", "SenseVoice-Small"),
+    ANDROID_OS("android_os", "OS標準 (Android)"),
+    OFF("off", "オフ");
+
+    companion object {
+        fun fromId(id: String?): SttEngine {
+            return entries.firstOrNull { it.id == id } ?: SENSE_VOICE
+        }
+    }
+}
+
+enum class SharePayloadMode(
+    val id: String,
+    val label: String,
+) {
+    TEXT("text", "テキスト"),
+    AUDIO("audio", "音声(.m4a)"),
+    BOTH("both", "両方");
 }
 
 data class AudioInputOption(
@@ -86,6 +110,8 @@ data class KeyBinding(
 data class QuickRecSettings(
     val postAction: PostRecordAction = PostRecordAction.SHARE,
     val micPreference: MicPreference = MicPreference.AUTO,
+    val sttEngine: SttEngine = SttEngine.SENSE_VOICE,
+    val autoCopyTranscript: Boolean = true,
     val webhookUrl: String = "",
     val webhookAuthToken: String = "",
     val webhookFieldName: String = "file",
@@ -102,6 +128,10 @@ data class RecordingItem(
     val mediaStoreUri: String? = null,
     val uploadStatus: UploadStatus = UploadStatus.IDLE,
     val uploadMessage: String? = null,
+    val transcript: String? = null,
+    val transcriptEngine: String? = null,
+    val transcriptElapsedMs: Long? = null,
+    val lastSharedTarget: String? = null,
 )
 
 object RecordingFormatters {

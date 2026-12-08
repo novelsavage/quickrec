@@ -6,6 +6,7 @@ import com.novelsavage.quickrec.data.KeyBinding
 import com.novelsavage.quickrec.data.MicPreference
 import com.novelsavage.quickrec.data.RecordingFormatters
 import com.novelsavage.quickrec.recording.AudioInputMonitor
+import com.novelsavage.quickrec.recording.RelativeAmplitudeMeter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -91,5 +92,27 @@ class KeyBindingAndWebhookTest {
         assertEquals(builtin, AudioInputMonitor.resolveDisplayOption(listOf(builtin, bt), MicPreference.BUILTIN))
         assertEquals(bt, AudioInputMonitor.resolveDisplayOption(listOf(builtin, bt), MicPreference.BLUETOOTH))
         assertEquals(builtin, AudioInputMonitor.resolveDisplayOption(listOf(builtin), MicPreference.BLUETOOTH))
+    }
+
+    @Test
+    fun `RelativeAmplitudeMeter stays quiet in silence, boosts soft speech, and settles back down`() {
+        val meter = RelativeAmplitudeMeter()
+        var silenceLevel = 0f
+        repeat(20) {
+            silenceLevel = meter.process(40)
+        }
+        assertTrue("Silence should stay near zero, got $silenceLevel", silenceLevel < 0.08f)
+
+        var softSpeechPeak = 0f
+        repeat(8) {
+            softSpeechPeak = maxOf(softSpeechPeak, meter.process(1200))
+        }
+        assertTrue("Soft speech should boost > 0.5, got $softSpeechPeak", softSpeechPeak > 0.5f)
+
+        var postSilence = 1f
+        repeat(20) {
+            postSilence = meter.process(40)
+        }
+        assertTrue("Post-speech silence should settle near zero, got $postSilence", postSilence < 0.08f)
     }
 }

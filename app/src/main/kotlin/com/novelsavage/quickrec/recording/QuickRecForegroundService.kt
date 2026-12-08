@@ -10,7 +10,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
-import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.media.AudioRouting
 import android.media.MediaRecorder
@@ -30,10 +29,14 @@ import com.novelsavage.quickrec.assist.AssistRecordActivity
 import com.novelsavage.quickrec.data.PostRecordAction
 import com.novelsavage.quickrec.data.QuickRecPrefs
 import com.novelsavage.quickrec.data.RecordingFormatters
+import com.novelsavage.quickrec.data.RecordingItem
 import com.novelsavage.quickrec.data.RecordingRepository
+import com.novelsavage.quickrec.data.SttEngine
 import com.novelsavage.quickrec.data.UploadStatus
 import com.novelsavage.quickrec.data.WebhookResult
 import com.novelsavage.quickrec.data.WebhookUploader
+import com.novelsavage.quickrec.share.ShareHelper
+import com.novelsavage.quickrec.stt.SpeechTranscriber
 import com.novelsavage.quickrec.ui.MainActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -44,11 +47,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.File
-import kotlin.math.sqrt
 
 class QuickRecForegroundService : Service() {
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val amplitudeMeter = RelativeAmplitudeMeter()
 
     private var mediaRecorder: MediaRecorder? = null
     private var routingListener: AudioRouting.OnRoutingChangedListener? = null
@@ -75,7 +78,7 @@ class QuickRecForegroundService : Service() {
             ACTION_STOP -> handleStop(cancel = false)
             ACTION_CANCEL -> handleStop(cancel = true)
             else -> {
-                if (!RecordingState.isRecording.value) {
+                if (!RecordingState.isRecording.value && !RecordingState.isTranscribing.value) {
                     stopSelf()
                 }
             }
@@ -90,6 +93,7 @@ class QuickRecForegroundService : Service() {
         if (RecordingState.isRecording.value) {
             RecordingState.setRecording(false)
         }
+        RecordingState.setTranscribing(false)
         serviceScope.cancel()
         super.onDestroy()
     }
@@ -101,7 +105,7 @@ class QuickRecForegroundService : Service() {
             includeActions = true,
         )
 
-        if (RecordingState.isRecording.value) {
+        if (RecordingState.isRecording.value || RecordingState.isTranscribing.value) {
             return
         }
 
@@ -193,7 +197,9 @@ class QuickRecForegroundService : Service() {
             RecordingState.setActiveMic(name, ext)
         }
 
+        amplitudeMeter.reset()
         RecordingState.clearShareRequest()
+        RecordingState.clearPostRecordSheet()
         RecordingState.setRecording(true)
         vibrateStart()
 
@@ -202,8 +208,8 @@ class QuickRecForegroundService : Service() {
             while (isActive && RecordingState.isRecording.value) {
                 val elapsed = SystemClock.elapsedRealtime() - recordingStartElapsedMillis
                 val rawAmp = runCatching { mediaRecorder?.maxAmplitude ?: 0 }.getOrDefault(0)
-                val normalized = sqrt((rawAmp.coerceIn(0, 32_767) / 32_767.0)).toFloat()
-                RecordingState.updateMeter(elapsed, normalized)
+                val relativeLevel = amplitudeMeter.process(rawAmp)
+                RecordingState.updateMeter(elapsed, relativeLevel)
                 delay(65L)
             }
         }
@@ -252,7 +258,7 @@ class QuickRecForegroundService : Service() {
 
     private fun handleStop(cancel: Boolean) {
         if (!RecordingState.isRecording.value || isStopping) {
-            if (!RecordingState.isRecording.value) {
+            if (!RecordingState.isRecording.value && !RecordingState.isTranscribing.value) {
                 cleanupAudioRouting()
                 finishServiceImmediately()
             }
@@ -294,7 +300,7 @@ class QuickRecForegroundService : Service() {
 
         vibrateStop()
 
-        val item = RecordingRepository.registerCompletedRecording(
+        var item = RecordingRepository.registerCompletedRecording(
             context = this,
             file = file,
             createdAtMillis = startWall,
@@ -303,71 +309,152 @@ class QuickRecForegroundService : Service() {
         )
 
         val settings = QuickRecPrefs.getSettings(this)
-        when (settings.postAction) {
-            PostRecordAction.SHARE -> {
-                RecordingState.requestShare(item.filePath)
-                RecordingState.postBanner("録音完了（${RecordingFormatters.formatDuration(durationMillis)} · $micUsed）")
-                finishServiceImmediately()
-            }
+        val needsStt = settings.sttEngine != SttEngine.OFF
+        val needsWebhook = settings.postAction == PostRecordAction.WEBHOOK && settings.webhookUrl.isNotBlank()
 
-            PostRecordAction.SAVE_ONLY -> {
-                RecordingState.postBanner("保存しました（${RecordingFormatters.formatDuration(durationMillis)} · $micUsed）")
-                finishServiceImmediately()
-            }
+        if (!needsStt && !needsWebhook) {
+            finalizePostActionSync(item, settings, durationMillis, micUsed, copied = false, sttError = null)
+            return
+        }
 
-            PostRecordAction.WEBHOOK -> {
-                if (settings.webhookUrl.isBlank()) {
-                    RecordingRepository.updateUploadStatus(
-                        context = this,
+        if (needsStt) {
+            promoteToForeground(
+                title = "QuickRec 文字起こし中",
+                text = "${settings.sttEngine.label} で変換しています…",
+                includeActions = false,
+            )
+            RecordingState.setTranscribing(true)
+        }
+
+        serviceScope.launch {
+            var copied = false
+            var sttError: String? = null
+
+            if (needsStt) {
+                val outcome = SpeechTranscriber.transcribeFile(
+                    context = this@QuickRecForegroundService,
+                    audioFile = file,
+                    engine = settings.sttEngine,
+                )
+                RecordingState.setTranscribing(false)
+
+                val text = outcome.text
+                if (!text.isNullOrBlank()) {
+                    RecordingRepository.updateTranscript(
+                        context = this@QuickRecForegroundService,
                         id = item.id,
-                        status = UploadStatus.ERROR,
-                        message = "Webhook URLが未設定です",
+                        text = text,
+                        engineLabel = outcome.engineLabel,
+                        elapsedMs = outcome.elapsedMs,
                     )
-                    RecordingState.postBanner("保存しました（Webhook URL未設定）")
-                    finishServiceImmediately()
-                    return
+                    item = item.copy(
+                        transcript = text,
+                        transcriptEngine = outcome.engineLabel,
+                        transcriptElapsedMs = outcome.elapsedMs,
+                    )
+                    if (settings.autoCopyTranscript) {
+                        ShareHelper.copyTextToClipboard(
+                            context = this@QuickRecForegroundService,
+                            label = "QuickRec文字起こし",
+                            text = text,
+                        )
+                        copied = true
+                    }
+                } else {
+                    sttError = outcome.error
                 }
+            }
 
+            if (settings.postAction == PostRecordAction.WEBHOOK && settings.webhookUrl.isNotBlank()) {
                 promoteToForeground(
                     title = "QuickRec 送信中",
                     text = "Webhookへ音声を送信しています…",
                     includeActions = false,
                 )
-                RecordingRepository.updateUploadStatus(this, item.id, UploadStatus.UPLOADING, "送信中…")
-
-                serviceScope.launch {
-                    when (
-                        val result = WebhookUploader.upload(
-                            urlString = settings.webhookUrl,
-                            authToken = settings.webhookAuthToken,
-                            fieldName = settings.webhookFieldName,
-                            item = item,
+                RecordingRepository.updateUploadStatus(
+                    this@QuickRecForegroundService,
+                    item.id,
+                    UploadStatus.UPLOADING,
+                    "送信中…",
+                )
+                when (
+                    val result = WebhookUploader.upload(
+                        urlString = settings.webhookUrl,
+                        authToken = settings.webhookAuthToken,
+                        fieldName = settings.webhookFieldName,
+                        item = item,
+                    )
+                ) {
+                    is WebhookResult.Success -> {
+                        RecordingRepository.updateUploadStatus(
+                            context = this@QuickRecForegroundService,
+                            id = item.id,
+                            status = UploadStatus.SUCCESS,
+                            message = result.message,
                         )
-                    ) {
-                        is WebhookResult.Success -> {
-                            RecordingRepository.updateUploadStatus(
-                                context = this@QuickRecForegroundService,
-                                id = item.id,
-                                status = UploadStatus.SUCCESS,
-                                message = result.message,
-                            )
-                            RecordingState.postBanner("Webhook送信完了（${result.message}）")
-                        }
-
-                        is WebhookResult.Failure -> {
-                            RecordingRepository.updateUploadStatus(
-                                context = this@QuickRecForegroundService,
-                                id = item.id,
-                                status = UploadStatus.ERROR,
-                                message = result.message,
-                            )
-                            RecordingState.postBanner("Webhook送信失敗: ${result.message}")
-                        }
+                        val prefix = if (copied) "コピー＆" else ""
+                        RecordingState.postBanner("${prefix}Webhook送信完了（${result.message}）")
                     }
-                    finishServiceImmediately()
+
+                    is WebhookResult.Failure -> {
+                        RecordingRepository.updateUploadStatus(
+                            context = this@QuickRecForegroundService,
+                            id = item.id,
+                            status = UploadStatus.ERROR,
+                            message = result.message,
+                        )
+                        RecordingState.postBanner("Webhook送信失敗: ${result.message}")
+                    }
                 }
+                finishServiceImmediately()
+            } else {
+                finalizePostActionSync(item, settings, durationMillis, micUsed, copied = copied, sttError = sttError)
             }
         }
+    }
+
+    private fun finalizePostActionSync(
+        item: RecordingItem,
+        settings: com.novelsavage.quickrec.data.QuickRecSettings,
+        durationMillis: Long,
+        micUsed: String,
+        copied: Boolean,
+        sttError: String?,
+    ) {
+        val durStr = RecordingFormatters.formatDuration(durationMillis)
+        when (settings.postAction) {
+            PostRecordAction.SHARE -> {
+                RecordingState.openPostRecordSheet(item.id)
+                val msg = when {
+                    copied -> "文字起こしをコピーしました（$durStr）"
+                    !sttError.isNullOrBlank() -> "保存完了（文字起こし: $sttError）"
+                    else -> "録音完了（$durStr · $micUsed）"
+                }
+                RecordingState.postBanner(msg)
+            }
+
+            PostRecordAction.SAVE_ONLY -> {
+                val msg = when {
+                    copied -> "コピー＆保存しました（$durStr）"
+                    !sttError.isNullOrBlank() -> "保存完了（$sttError）"
+                    else -> "保存しました（$durStr · $micUsed）"
+                }
+                RecordingState.postBanner(msg)
+            }
+
+            PostRecordAction.WEBHOOK -> {
+                RecordingRepository.updateUploadStatus(
+                    context = this,
+                    id = item.id,
+                    status = UploadStatus.ERROR,
+                    message = "Webhook URLが未設定です",
+                )
+                RecordingState.postBanner(
+                    if (copied) "コピー＆保存（Webhook URL未設定）" else "保存しました（Webhook URL未設定）",
+                )
+            }
+        }
+        finishServiceImmediately()
     }
 
     private fun releaseRecorderSafely() {

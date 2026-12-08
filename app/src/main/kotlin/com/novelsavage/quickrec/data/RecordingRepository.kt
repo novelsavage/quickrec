@@ -104,6 +104,52 @@ object RecordingRepository {
         }
     }
 
+    fun updateTranscript(
+        context: Context,
+        id: String,
+        text: String?,
+        engineLabel: String?,
+        elapsedMs: Long?,
+    ) {
+        val appContext = context.applicationContext
+        ensureLoaded(appContext)
+        synchronized(lock) {
+            val updated = _recordings.value.map { item ->
+                if (item.id == id) {
+                    item.copy(
+                        transcript = text,
+                        transcriptEngine = engineLabel,
+                        transcriptElapsedMs = elapsedMs,
+                    )
+                } else {
+                    item
+                }
+            }
+            saveMetaLocked(appContext, updated)
+            _recordings.value = updated
+        }
+    }
+
+    fun updateSharedTarget(
+        context: Context,
+        id: String,
+        targetLabel: String,
+    ) {
+        val appContext = context.applicationContext
+        ensureLoaded(appContext)
+        synchronized(lock) {
+            val updated = _recordings.value.map { item ->
+                if (item.id == id) {
+                    item.copy(lastSharedTarget = targetLabel)
+                } else {
+                    item
+                }
+            }
+            saveMetaLocked(appContext, updated)
+            _recordings.value = updated
+        }
+    }
+
     fun deleteRecording(context: Context, id: String) {
         val appContext = context.applicationContext
         ensureLoaded(appContext)
@@ -181,6 +227,10 @@ object RecordingRepository {
                             mediaStoreUri = obj.optString("mediaStoreUri").ifEmpty { null },
                             uploadStatus = UploadStatus.fromId(obj.optString("uploadStatus")),
                             uploadMessage = obj.optString("uploadMessage").ifEmpty { null },
+                            transcript = obj.optString("transcript").ifEmpty { null },
+                            transcriptEngine = obj.optString("transcriptEngine").ifEmpty { null },
+                            transcriptElapsedMs = obj.optLong("transcriptElapsedMs", -1L).let { if (it >= 0L) it else null },
+                            lastSharedTarget = obj.optString("lastSharedTarget").ifEmpty { null },
                         ),
                     )
                 }
@@ -202,6 +252,10 @@ object RecordingRepository {
                     put("mediaStoreUri", item.mediaStoreUri ?: "")
                     put("uploadStatus", item.uploadStatus.id)
                     put("uploadMessage", item.uploadMessage ?: "")
+                    put("transcript", item.transcript ?: "")
+                    put("transcriptEngine", item.transcriptEngine ?: "")
+                    put("transcriptElapsedMs", item.transcriptElapsedMs ?: -1L)
+                    put("lastSharedTarget", item.lastSharedTarget ?: "")
                 },
             )
         }

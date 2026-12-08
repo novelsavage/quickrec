@@ -10,6 +10,8 @@ object QuickRecPrefs {
     private const val PREFS_NAME = "quickrec_prefs"
     private const val KEY_POST_ACTION = "post_action"
     private const val KEY_MIC_PREFERENCE = "mic_preference"
+    private const val KEY_STT_ENGINE = "stt_engine"
+    private const val KEY_AUTO_COPY_TRANSCRIPT = "auto_copy_transcript"
     private const val KEY_WEBHOOK_URL = "webhook_url"
     private const val KEY_WEBHOOK_AUTH_TOKEN = "webhook_auth_token"
     private const val KEY_WEBHOOK_FIELD_NAME = "webhook_field_name"
@@ -60,6 +62,18 @@ object QuickRecPrefs {
         _settings.value = _settings.value.copy(micPreference = pref)
     }
 
+    fun saveSttEngine(context: Context, engine: SttEngine) {
+        ensureLoaded(context)
+        prefs(context).edit().putString(KEY_STT_ENGINE, engine.id).apply()
+        _settings.value = _settings.value.copy(sttEngine = engine)
+    }
+
+    fun saveAutoCopyTranscript(context: Context, enabled: Boolean) {
+        ensureLoaded(context)
+        prefs(context).edit().putBoolean(KEY_AUTO_COPY_TRANSCRIPT, enabled).apply()
+        _settings.value = _settings.value.copy(autoCopyTranscript = enabled)
+    }
+
     fun saveWebhookConfig(
         context: Context,
         url: String,
@@ -107,6 +121,8 @@ object QuickRecPrefs {
     private fun readFromPrefs(sp: SharedPreferences): QuickRecSettings {
         val postAction = PostRecordAction.fromId(sp.getString(KEY_POST_ACTION, null))
         val micPref = MicPreference.fromId(sp.getString(KEY_MIC_PREFERENCE, null))
+        val sttEngine = SttEngine.fromId(sp.getString(KEY_STT_ENGINE, null))
+        val autoCopy = sp.getBoolean(KEY_AUTO_COPY_TRANSCRIPT, true)
         val url = sp.getString(KEY_WEBHOOK_URL, "") ?: ""
         val token = sp.getString(KEY_WEBHOOK_AUTH_TOKEN, "") ?: ""
         val fieldName = (sp.getString(KEY_WEBHOOK_FIELD_NAME, "file") ?: "file").ifEmpty { "file" }
@@ -123,6 +139,8 @@ object QuickRecPrefs {
         return QuickRecSettings(
             postAction = postAction,
             micPreference = micPref,
+            sttEngine = sttEngine,
+            autoCopyTranscript = autoCopy,
             webhookUrl = url,
             webhookAuthToken = token,
             webhookFieldName = fieldName,

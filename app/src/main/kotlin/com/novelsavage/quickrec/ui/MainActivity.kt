@@ -53,6 +53,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -81,9 +83,11 @@ import com.novelsavage.quickrec.accessibility.EssentialKeyAccessibilityService
 import com.novelsavage.quickrec.data.MicPreference
 import com.novelsavage.quickrec.data.PostRecordAction
 import com.novelsavage.quickrec.data.QuickRecPrefs
+import com.novelsavage.quickrec.data.QuickRecSettings
 import com.novelsavage.quickrec.data.RecordingFormatters
 import com.novelsavage.quickrec.data.RecordingItem
 import com.novelsavage.quickrec.data.RecordingRepository
+import com.novelsavage.quickrec.data.SttEngine
 import com.novelsavage.quickrec.data.UploadStatus
 import com.novelsavage.quickrec.data.WebhookResult
 import com.novelsavage.quickrec.data.WebhookUploader
@@ -91,19 +95,23 @@ import com.novelsavage.quickrec.recording.AudioInputMonitor
 import com.novelsavage.quickrec.recording.QuickRecForegroundService
 import com.novelsavage.quickrec.recording.RecordingState
 import com.novelsavage.quickrec.share.ShareHelper
+import com.novelsavage.quickrec.stt.AndroidSpeechTranscriber
+import com.novelsavage.quickrec.stt.SenseVoiceTranscriber
+import com.novelsavage.quickrec.stt.SpeechTranscriber
 import com.novelsavage.quickrec.ui.components.DotMatrixClock
 import com.novelsavage.quickrec.ui.components.GearIcon
 import com.novelsavage.quickrec.ui.components.MicQuickRow
+import com.novelsavage.quickrec.ui.components.PostRecordAiSheet
 import com.novelsavage.quickrec.ui.components.RecordTriggerButton
 import com.novelsavage.quickrec.ui.components.ThinHorizontalWaveform
 import com.novelsavage.quickrec.ui.components.TwoLineMenuIcon
 import com.novelsavage.quickrec.ui.theme.ActiveGreen
 import com.novelsavage.quickrec.ui.theme.ActiveGreenMuted
 import com.novelsavage.quickrec.ui.theme.BorderSubtle
+import com.novelsavage.quickrec.ui.theme.OverlayBlack
 import com.novelsavage.quickrec.ui.theme.PureBlack
 import com.novelsavage.quickrec.ui.theme.QuickRecTheme
 import com.novelsavage.quickrec.ui.theme.RecordRed
-import com.novelsavage.quickrec.ui.theme.RecordRedMuted
 import com.novelsavage.quickrec.ui.theme.SheetBlack
 import com.novelsavage.quickrec.ui.theme.SurfaceMuted
 import com.novelsavage.quickrec.ui.theme.TextPrimary
@@ -153,18 +161,20 @@ private fun QuickRecHomeScreen(refreshTick: Int) {
     val scope = rememberCoroutineScope()
 
     val isRecording by RecordingState.isRecording.collectAsState()
+    val isTranscribing by RecordingState.isTranscribing.collectAsState()
     val elapsedMillis by RecordingState.elapsedMillis.collectAsState()
     val amplitudeHistory by RecordingState.amplitudeHistory.collectAsState()
     val activeMicName by RecordingState.activeMicName.collectAsState()
     val activeMicIsExternal by RecordingState.activeMicIsExternal.collectAsState()
     val isLearningKey by RecordingState.isLearningKey.collectAsState()
     val accessibilityConnected by RecordingState.accessibilityConnected.collectAsState()
-    val pendingShareFilePath by RecordingState.pendingShareFilePath.collectAsState()
+    val activePostItemId by RecordingState.activePostRecordItemId.collectAsState()
     val statusBanner by RecordingState.statusBanner.collectAsState()
 
     val availableInputs by AudioInputMonitor.availableInputs.collectAsState()
     val settings by QuickRecPrefs.settings.collectAsState()
     val recordings by RecordingRepository.recordings.collectAsState()
+    val installedTargets = remember { ShareHelper.getInstalledTargets(context) }
 
     var hasMicPermission by remember { mutableStateOf(checkMicPermission(context)) }
     var hasNotificationPermission by remember { mutableStateOf(checkNotificationPermission(context)) }
@@ -173,10 +183,14 @@ private fun QuickRecHomeScreen(refreshTick: Int) {
     var isAccessibilityEnabled by remember {
         mutableStateOf(accessibilityConnected || checkAccessibilityEnabled(context))
     }
+    var senseVoiceReady by remember { mutableStateOf(SenseVoiceTranscriber.isModelReady(context)) }
+    var osSttAvailable by remember { mutableStateOf(AndroidSpeechTranscriber.isAvailable(context)) }
 
     var showHistorySheet by remember { mutableStateOf(false) }
     var showSettingsSheet by remember { mutableStateOf(false) }
     var startAfterMicPermission by remember { mutableStateOf(false) }
+    var isRetryingStt by remember { mutableStateOf(false) }
+    var retryError by remember { mutableStateOf<String?>(null) }
 
     DisposableEffect(Unit) {
         AudioInputMonitor.start(context)
@@ -191,13 +205,9 @@ private fun QuickRecHomeScreen(refreshTick: Int) {
         hasBluetoothPermission = checkBluetoothPermission(context)
         isDefaultAssistant = checkDefaultAssistant(context)
         isAccessibilityEnabled = accessibilityConnected || checkAccessibilityEnabled(context)
+        senseVoiceReady = SenseVoiceTranscriber.isModelReady(context)
+        osSttAvailable = AndroidSpeechTranscriber.isAvailable(context)
         AudioInputMonitor.refresh(context)
-    }
-
-    LaunchedEffect(pendingShareFilePath) {
-        val path = pendingShareFilePath ?: return@LaunchedEffect
-        ShareHelper.shareAudio(context, File(path))
-        RecordingState.clearShareRequest()
     }
 
     LaunchedEffect(statusBanner) {
@@ -247,6 +257,46 @@ private fun QuickRecHomeScreen(refreshTick: Int) {
         } else {
             runCatching { player.release() }
             RecordingState.postBanner("再生できませんでした")
+        }
+    }
+
+    fun sendItemWebhook(item: RecordingItem) {
+        val currentSettings = QuickRecPrefs.getSettings(context)
+        if (currentSettings.webhookUrl.isBlank()) {
+            RecordingState.postBanner("設定から Webhook URL を保存してください")
+            return
+        }
+        RecordingRepository.updateUploadStatus(context, item.id, UploadStatus.UPLOADING, "送信中…")
+        scope.launch {
+            when (
+                val res = WebhookUploader.upload(
+                    urlString = currentSettings.webhookUrl,
+                    authToken = currentSettings.webhookAuthToken,
+                    fieldName = currentSettings.webhookFieldName,
+                    item = item,
+                )
+            ) {
+                is WebhookResult.Success -> {
+                    RecordingRepository.updateUploadStatus(
+                        context,
+                        item.id,
+                        UploadStatus.SUCCESS,
+                        res.message,
+                    )
+                    RecordingRepository.updateSharedTarget(context, item.id, "Webhook")
+                    RecordingState.postBanner("Webhook送信完了（${res.message}）")
+                }
+
+                is WebhookResult.Failure -> {
+                    RecordingRepository.updateUploadStatus(
+                        context,
+                        item.id,
+                        UploadStatus.ERROR,
+                        res.message,
+                    )
+                    RecordingState.postBanner("Webhook送信失敗: ${res.message}")
+                }
+            }
         }
     }
 
@@ -304,9 +354,7 @@ private fun QuickRecHomeScreen(refreshTick: Int) {
             .statusBarsPadding()
             .navigationBarsPadding(),
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-        ) {
+        Column(modifier = Modifier.fillMaxSize()) {
             // トップバー: 左 ＝（履歴） / 中央 QuickRec / 右 ⚙（設定）
             Row(
                 modifier = Modifier
@@ -337,7 +385,10 @@ private fun QuickRecHomeScreen(refreshTick: Int) {
                     modifier = Modifier
                         .size(40.dp)
                         .clip(CircleShape)
-                        .clickable { showSettingsSheet = true },
+                        .clickable {
+                            senseVoiceReady = SenseVoiceTranscriber.isModelReady(context)
+                            showSettingsSheet = true
+                        },
                     contentAlignment = Alignment.Center,
                 ) {
                     GearIcon()
@@ -386,6 +437,9 @@ private fun QuickRecHomeScreen(refreshTick: Int) {
                 RecordTriggerButton(
                     isRecording = isRecording,
                     onToggle = {
+                        if (isTranscribing) {
+                            return@RecordTriggerButton
+                        }
                         if (isRecording) {
                             QuickRecForegroundService.stop(context)
                         } else if (!hasMicPermission) {
@@ -425,9 +479,14 @@ private fun QuickRecHomeScreen(refreshTick: Int) {
             }
         }
 
-        // トースト表示（上部バー直下）
+        // トースト・文字起こし中ピル（上部バー直下）
+        val topPillText = when {
+            isTranscribing -> "${settings.sttEngine.label} で文字起こし中…"
+            statusBanner != null -> statusBanner
+            else -> null
+        }
         AnimatedVisibility(
-            visible = statusBanner != null,
+            visible = topPillText != null,
             enter = fadeIn(),
             exit = fadeOut(),
             modifier = Modifier
@@ -438,10 +497,12 @@ private fun QuickRecHomeScreen(refreshTick: Int) {
                 shape = RoundedCornerShape(14.dp),
                 color = SheetBlack,
                 border = BorderStroke(1.dp, BorderSubtle),
-                modifier = Modifier.clickable { RecordingState.clearBanner() },
+                modifier = Modifier.clickable {
+                    if (!isTranscribing) RecordingState.clearBanner()
+                },
             ) {
                 Text(
-                    text = statusBanner.orEmpty(),
+                    text = topPillText.orEmpty(),
                     color = TextPrimary,
                     fontSize = 12.sp,
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
@@ -450,6 +511,104 @@ private fun QuickRecHomeScreen(refreshTick: Int) {
         }
     }
 
+    // 録音完了後 / 履歴から呼び出した AI 直行シート
+    val postItem = activePostItemId?.let { id -> recordings.firstOrNull { it.id == id } }
+    if (postItem != null && !isRecording && !isTranscribing) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = {
+                stopPlayback()
+                retryError = null
+                RecordingState.clearPostRecordSheet()
+            },
+            sheetState = sheetState,
+            containerColor = SheetBlack,
+            contentColor = TextPrimary,
+            scrimColor = Color(0xBF000000),
+        ) {
+            Box(modifier = Modifier.navigationBarsPadding()) {
+                PostRecordAiSheet(
+                    item = postItem,
+                    isPlaying = playingId == postItem.id,
+                    isRetryingStt = isRetryingStt,
+                    retryError = retryError,
+                    hasWebhookUrl = settings.webhookUrl.isNotBlank(),
+                    installedTargets = installedTargets,
+                    onPlayToggle = { togglePlayback(postItem) },
+                    onCopyText = { text ->
+                        ShareHelper.copyTextToClipboard(context, "QuickRec文字起こし", text)
+                        RecordingState.postBanner("テキストをコピーしました")
+                    },
+                    onRetryEngine = { engine ->
+                        isRetryingStt = true
+                        retryError = null
+                        scope.launch {
+                            val outcome = SpeechTranscriber.transcribeFile(
+                                context = context,
+                                audioFile = File(postItem.filePath),
+                                engine = engine,
+                            )
+                            isRetryingStt = false
+                            if (!outcome.text.isNullOrBlank()) {
+                                RecordingRepository.updateTranscript(
+                                    context = context,
+                                    id = postItem.id,
+                                    text = outcome.text,
+                                    engineLabel = outcome.engineLabel,
+                                    elapsedMs = outcome.elapsedMs,
+                                )
+                                if (settings.autoCopyTranscript) {
+                                    ShareHelper.copyTextToClipboard(
+                                        context,
+                                        "QuickRec文字起こし",
+                                        outcome.text,
+                                    )
+                                }
+                                RecordingState.postBanner("${outcome.engineLabel} (${outcome.elapsedMs}ms)")
+                            } else {
+                                retryError = outcome.error
+                            }
+                        }
+                    },
+                    onSendToApp = { app, mode ->
+                        stopPlayback()
+                        val launched = ShareHelper.sendToTarget(
+                            context = context,
+                            file = File(postItem.filePath),
+                            transcript = postItem.transcript,
+                            mode = mode,
+                            packageName = app.packageName,
+                        )
+                        if (launched) {
+                            RecordingRepository.updateSharedTarget(context, postItem.id, app.label)
+                            RecordingState.clearPostRecordSheet()
+                        } else {
+                            RecordingState.postBanner("${app.label} を開けませんでした")
+                        }
+                    },
+                    onSendWebhook = { sendItemWebhook(postItem) },
+                    onSendOsShare = { mode ->
+                        stopPlayback()
+                        ShareHelper.sendToTarget(
+                            context = context,
+                            file = File(postItem.filePath),
+                            transcript = postItem.transcript,
+                            mode = mode,
+                            packageName = null,
+                        )
+                        RecordingState.clearPostRecordSheet()
+                    },
+                    onClose = {
+                        stopPlayback()
+                        retryError = null
+                        RecordingState.clearPostRecordSheet()
+                    },
+                )
+            }
+        }
+    }
+
+    // 左上 ＝ 履歴シート（洗練版タイムライン）
     if (showHistorySheet) {
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         ModalBottomSheet(
@@ -462,56 +621,15 @@ private fun QuickRecHomeScreen(refreshTick: Int) {
             HistorySheetContent(
                 recordings = recordings,
                 playingId = playingId,
-                hasWebhookUrl = settings.webhookUrl.isNotBlank(),
                 onPlayToggle = { togglePlayback(it) },
-                onShare = { item ->
-                    val ok = ShareHelper.shareAudio(context, File(item.filePath))
-                    if (!ok) {
-                        RecordingState.postBanner("共有シートを開けませんでした")
-                    }
+                onOpenAiSheet = { item ->
+                    showHistorySheet = false
+                    retryError = null
+                    RecordingState.openPostRecordSheet(item.id)
                 },
-                onSendWebhook = { item ->
-                    val currentSettings = QuickRecPrefs.getSettings(context)
-                    if (currentSettings.webhookUrl.isBlank()) {
-                        RecordingState.postBanner("設定から Webhook URL を保存してください")
-                    } else {
-                        RecordingRepository.updateUploadStatus(
-                            context,
-                            item.id,
-                            UploadStatus.UPLOADING,
-                            "送信中…",
-                        )
-                        scope.launch {
-                            when (
-                                val res = WebhookUploader.upload(
-                                    urlString = currentSettings.webhookUrl,
-                                    authToken = currentSettings.webhookAuthToken,
-                                    fieldName = currentSettings.webhookFieldName,
-                                    item = item,
-                                )
-                            ) {
-                                is WebhookResult.Success -> {
-                                    RecordingRepository.updateUploadStatus(
-                                        context,
-                                        item.id,
-                                        UploadStatus.SUCCESS,
-                                        res.message,
-                                    )
-                                    RecordingState.postBanner("Webhook送信完了（${res.message}）")
-                                }
-
-                                is WebhookResult.Failure -> {
-                                    RecordingRepository.updateUploadStatus(
-                                        context,
-                                        item.id,
-                                        UploadStatus.ERROR,
-                                        res.message,
-                                    )
-                                    RecordingState.postBanner("Webhook送信失敗: ${res.message}")
-                                }
-                            }
-                        }
-                    }
+                onCopyText = { text ->
+                    ShareHelper.copyTextToClipboard(context, "QuickRec文字起こし", text)
+                    RecordingState.postBanner("テキストをコピーしました")
                 },
                 onDelete = { item ->
                     if (playingId == item.id) stopPlayback()
@@ -522,6 +640,7 @@ private fun QuickRecHomeScreen(refreshTick: Int) {
         }
     }
 
+    // 右上 ⚙ 設定シート
     if (showSettingsSheet) {
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         ModalBottomSheet(
@@ -533,12 +652,17 @@ private fun QuickRecHomeScreen(refreshTick: Int) {
         ) {
             SettingsSheetContent(
                 settings = settings,
+                senseVoiceReady = senseVoiceReady,
+                osSttAvailable = osSttAvailable,
+                senseVoicePath = SenseVoiceTranscriber.modelDir(context).absolutePath,
                 hasMicPermission = hasMicPermission,
                 hasNotificationPermission = hasNotificationPermission,
                 hasBluetoothPermission = hasBluetoothPermission,
                 isDefaultAssistant = isDefaultAssistant,
                 isAccessibilityEnabled = isAccessibilityEnabled,
                 isLearningKey = isLearningKey,
+                onSelectSttEngine = { QuickRecPrefs.saveSttEngine(context, it) },
+                onToggleAutoCopy = { QuickRecPrefs.saveAutoCopyTranscript(context, it) },
                 onSelectAction = { QuickRecPrefs.savePostAction(context, it) },
                 onSaveWebhook = { url, token ->
                     QuickRecPrefs.saveWebhookConfig(context, url, token)
@@ -597,95 +721,166 @@ private fun QuickRecHomeScreen(refreshTick: Int) {
 private fun HistorySheetContent(
     recordings: List<RecordingItem>,
     playingId: String?,
-    hasWebhookUrl: Boolean,
     onPlayToggle: (RecordingItem) -> Unit,
-    onShare: (RecordingItem) -> Unit,
-    onSendWebhook: (RecordingItem) -> Unit,
+    onOpenAiSheet: (RecordingItem) -> Unit,
+    onCopyText: (String) -> Unit,
     onDelete: (RecordingItem) -> Unit,
     onClose: () -> Unit,
 ) {
+    var expandedId by remember(recordings.firstOrNull()?.id) {
+        mutableStateOf(recordings.firstOrNull()?.id)
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 20.dp)
-            .padding(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(bottom = 20.dp),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = "録音履歴（${recordings.size}件）",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextPrimary,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = "履歴",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimary,
+                )
+                Text(
+                    text = "${recordings.size}件",
+                    fontSize = 12.sp,
+                    fontFamily = FontFamily.Monospace,
+                    color = TextSecondary,
+                )
+            }
             TextButton(onClick = onClose) {
                 Text("閉じる", fontSize = 13.sp, color = TextSecondary)
             }
         }
+
+        HorizontalDivider(color = BorderSubtle)
 
         if (recordings.isEmpty()) {
             Text(
                 text = "まだ録音はありません。中央の赤いボタン、電源長押し、または Essential Key で録音できます。",
                 fontSize = 13.sp,
                 color = TextSecondary,
-                modifier = Modifier.padding(vertical = 24.dp),
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 32.dp),
             )
         } else {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(420.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                    .height(440.dp),
             ) {
                 items(recordings, key = { it.id }) { item ->
-                    Surface(
-                        color = SurfaceMuted,
-                        border = BorderStroke(1.dp, BorderSubtle),
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.fillMaxWidth(),
+                    val expanded = expandedId == item.id
+                    val isExternal = item.micName != "本体マイク"
+                    val title = item.transcript?.takeIf { it.isNotBlank() }
+                        ?: "${RecordingFormatters.formatDateTime(item.createdAtMillis)} の録音"
+
+                    val statusText = when {
+                        item.uploadStatus == UploadStatus.SUCCESS -> "POST 200"
+                        item.uploadStatus == UploadStatus.ERROR -> "送信エラー"
+                        !item.lastSharedTarget.isNullOrBlank() -> "${item.lastSharedTarget}済"
+                        else -> "未送信"
+                    }
+                    val statusColor = when {
+                        item.uploadStatus == UploadStatus.SUCCESS || !item.lastSharedTarget.isNullOrBlank() -> ActiveGreen
+                        item.uploadStatus == UploadStatus.ERROR -> RecordRed
+                        else -> TextSecondary
+                    }
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(if (expanded) OverlayBlack else SheetBlack)
+                            .clickable { expandedId = if (expanded) null else item.id }
+                            .padding(horizontal = 20.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            Text(
+                                text = title,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = TextPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(end = 12.dp),
+                            )
+                            Text(
+                                text = RecordingFormatters.formatDuration(item.durationMillis),
+                                fontSize = 12.sp,
+                                fontFamily = FontFamily.Monospace,
+                                color = TextSecondary,
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = RecordingFormatters.formatDateTime(item.createdAtMillis),
+                                    fontSize = 11.sp,
+                                    color = TextSecondary,
+                                )
+                                Text("·", fontSize = 11.sp, color = TextSecondary)
+                                Box(
+                                    modifier = Modifier
+                                        .size(6.dp)
+                                        .clip(CircleShape)
+                                        .background(if (isExternal) ActiveGreen else Color(0x66FFFFFF)),
+                                )
+                                Text(
+                                    text = item.micName,
+                                    fontSize = 11.sp,
+                                    color = TextSecondary,
+                                )
+                            }
+                            Text(
+                                text = statusText,
+                                fontSize = 11.sp,
+                                color = statusColor,
+                            )
+                        }
+
+                        if (expanded) {
+                            if (!item.transcript.isNullOrBlank()) {
+                                Surface(
+                                    color = PureBlack,
+                                    border = BorderStroke(1.dp, BorderSubtle),
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
                                     Text(
-                                        text = "${RecordingFormatters.formatDateTime(item.createdAtMillis)} · ${RecordingFormatters.formatDuration(item.durationMillis)}",
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = TextPrimary,
-                                    )
-                                    Text(
-                                        text = "${item.micName} · ${item.fileName}",
-                                        fontSize = 11.sp,
-                                        color = TextSecondary,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
+                                        text = item.transcript,
+                                        fontSize = 12.sp,
+                                        lineHeight = 18.sp,
+                                        color = Color(0xDDFFFFFF),
+                                        modifier = Modifier.padding(10.dp),
                                     )
                                 }
-                                UploadStatusChip(item.uploadStatus)
-                            }
-
-                            if (!item.uploadMessage.isNullOrBlank()) {
-                                Text(
-                                    text = item.uploadMessage,
-                                    fontSize = 11.sp,
-                                    color = if (item.uploadStatus == UploadStatus.ERROR) RecordRed else TextSecondary,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
                             }
 
                             Row(
@@ -696,49 +891,43 @@ private fun HistorySheetContent(
                                 OutlinedButton(
                                     onClick = { onPlayToggle(item) },
                                     border = BorderStroke(1.dp, BorderSubtle),
+                                    shape = RoundedCornerShape(999.dp),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                 ) {
                                     Text(
-                                        text = if (playingId == item.id) "停止" else "再生",
-                                        fontSize = 12.sp,
+                                        text = if (playingId == item.id) "■ 停止" else "▶ 再生",
+                                        fontSize = 11.sp,
                                         color = TextPrimary,
                                     )
                                 }
 
                                 Button(
-                                    onClick = { onShare(item) },
+                                    onClick = { onOpenAiSheet(item) },
+                                    shape = RoundedCornerShape(999.dp),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = TextPrimary,
                                         contentColor = PureBlack,
                                     ),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
                                 ) {
-                                    Text("共有", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("AIへ渡す", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                                 }
 
-                                if (hasWebhookUrl || item.uploadStatus != UploadStatus.IDLE) {
-                                    OutlinedButton(
-                                        onClick = { onSendWebhook(item) },
-                                        enabled = item.uploadStatus != UploadStatus.UPLOADING,
-                                        border = BorderStroke(1.dp, BorderSubtle),
-                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                                    ) {
-                                        Text(
-                                            text = if (item.uploadStatus == UploadStatus.SUCCESS) "再送" else "Webhook",
-                                            fontSize = 12.sp,
-                                            color = TextPrimary,
-                                        )
+                                if (!item.transcript.isNullOrBlank()) {
+                                    TextButton(onClick = { onCopyText(item.transcript) }) {
+                                        Text("コピー", fontSize = 11.sp, color = TextSecondary)
                                     }
                                 }
 
                                 Spacer(modifier = Modifier.weight(1f))
 
                                 TextButton(onClick = { onDelete(item) }) {
-                                    Text("削除", fontSize = 12.sp, color = RecordRed)
+                                    Text("削除", fontSize = 11.sp, color = RecordRed)
                                 }
                             }
                         }
                     }
+                    HorizontalDivider(color = BorderSubtle)
                 }
             }
         }
@@ -747,13 +936,18 @@ private fun HistorySheetContent(
 
 @Composable
 private fun SettingsSheetContent(
-    settings: com.novelsavage.quickrec.data.QuickRecSettings,
+    settings: QuickRecSettings,
+    senseVoiceReady: Boolean,
+    osSttAvailable: Boolean,
+    senseVoicePath: String,
     hasMicPermission: Boolean,
     hasNotificationPermission: Boolean,
     hasBluetoothPermission: Boolean,
     isDefaultAssistant: Boolean,
     isAccessibilityEnabled: Boolean,
     isLearningKey: Boolean,
+    onSelectSttEngine: (SttEngine) -> Unit,
+    onToggleAutoCopy: (Boolean) -> Unit,
     onSelectAction: (PostRecordAction) -> Unit,
     onSaveWebhook: (String, String) -> Unit,
     onRequestMic: () -> Unit,
@@ -796,7 +990,97 @@ private fun SettingsSheetContent(
             }
         }
 
-        // 1. 録音後の渡し先
+        // 1. 音声認識エンジン
+        Surface(
+            color = SurfaceMuted,
+            border = BorderStroke(1.dp, BorderSubtle),
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(
+                modifier = Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("音声認識エンジン", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                    BoolStatusChip(
+                        ok = when (settings.sttEngine) {
+                            SttEngine.SENSE_VOICE -> senseVoiceReady
+                            SttEngine.ANDROID_OS -> osSttAvailable
+                            SttEngine.OFF -> true
+                        },
+                        okText = if (settings.sttEngine == SttEngine.OFF) "オフ" else "準備OK",
+                        ngText = "モデル未配置",
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    SttEngine.entries.forEach { engine ->
+                        val selected = engine == settings.sttEngine
+                        val shortLabel = when (engine) {
+                            SttEngine.SENSE_VOICE -> "SenseVoice"
+                            SttEngine.ANDROID_OS -> "OS標準"
+                            SttEngine.OFF -> "オフ"
+                        }
+                        Surface(
+                            onClick = { onSelectSttEngine(engine) },
+                            shape = RoundedCornerShape(10.dp),
+                            color = if (selected) TextPrimary else PureBlack,
+                            border = BorderStroke(1.dp, if (selected) TextPrimary else BorderSubtle),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Box(
+                                modifier = Modifier.padding(vertical = 10.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = shortLabel,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (selected) PureBlack else TextSecondary,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (settings.sttEngine == SttEngine.SENSE_VOICE && !senseVoiceReady) {
+                    Text(
+                        text = "配置先: $senseVoicePath (model.int8.onnx + tokens.txt)",
+                        fontSize = 10.sp,
+                        fontFamily = FontFamily.Monospace,
+                        color = TextSecondary,
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("文字起こしを自動でコピー", fontSize = 12.sp, color = TextPrimary)
+                    Switch(
+                        checked = settings.autoCopyTranscript,
+                        onCheckedChange = onToggleAutoCopy,
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = PureBlack,
+                            checkedTrackColor = TextPrimary,
+                            uncheckedThumbColor = TextSecondary,
+                            uncheckedTrackColor = PureBlack,
+                        ),
+                    )
+                }
+            }
+        }
+
+        // 2. 録音後の渡し先
         Surface(
             color = SurfaceMuted,
             border = BorderStroke(1.dp, BorderSubtle),
@@ -815,7 +1099,7 @@ private fun SettingsSheetContent(
                     PostRecordAction.entries.forEach { action ->
                         val selected = action == settings.postAction
                         val shortLabel = when (action) {
-                            PostRecordAction.SHARE -> "共有"
+                            PostRecordAction.SHARE -> "AI直行"
                             PostRecordAction.WEBHOOK -> "Webhook"
                             PostRecordAction.SAVE_ONLY -> "保存のみ"
                         }
@@ -894,7 +1178,7 @@ private fun SettingsSheetContent(
             }
         }
 
-        // 2. 権限
+        // 3. 権限
         Surface(
             color = SurfaceMuted,
             border = BorderStroke(1.dp, BorderSubtle),
@@ -917,7 +1201,7 @@ private fun SettingsSheetContent(
             }
         }
 
-        // 3. 電源ボタン長押し
+        // 4. 電源ボタン長押し
         Surface(
             color = SurfaceMuted,
             border = BorderStroke(1.dp, BorderSubtle),
@@ -956,7 +1240,7 @@ private fun SettingsSheetContent(
             }
         }
 
-        // 4. Nothing Phone (3a) Essential Key
+        // 5. Nothing Phone (3a) Essential Key
         Surface(
             color = SurfaceMuted,
             border = BorderStroke(1.dp, BorderSubtle),
@@ -1089,29 +1373,6 @@ private fun BoolStatusChip(
             fontWeight = FontWeight.Medium,
             color = if (ok) ActiveGreen else TextSecondary,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
-        )
-    }
-}
-
-@Composable
-private fun UploadStatusChip(status: UploadStatus) {
-    val (bg, fg) = when (status) {
-        UploadStatus.IDLE -> PureBlack to TextSecondary
-        UploadStatus.UPLOADING -> PureBlack to TextPrimary
-        UploadStatus.SUCCESS -> ActiveGreenMuted to ActiveGreen
-        UploadStatus.ERROR -> RecordRedMuted to RecordRed
-    }
-    Surface(
-        color = bg,
-        border = BorderStroke(1.dp, BorderSubtle),
-        shape = RoundedCornerShape(999.dp),
-    ) {
-        Text(
-            text = status.label,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Medium,
-            color = fg,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
         )
     }
 }
