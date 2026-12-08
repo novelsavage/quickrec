@@ -4,6 +4,8 @@
   <p><strong>スマホの物理ボタン 1 つで即録音し、オンデバイス文字起こし＆音声（<code>.m4a</code>）を好きな AI エージェントへ 1 タップで渡せる Android アプリ（APK）</strong></p>
   <p><em>Global Engineer (Reitaku University)</em> — Week 10/11「One small thing — for Alesha’s visit」</p>
   <p>
+    <a href="https://novelsavage.github.io/quickrec/"><strong>発表スライド (GitHub Pages)</strong></a>
+    ・
     <a href="https://github.com/novelsavage/quickrec/releases/tag/v0.6.0"><strong>最新の APK をダウンロード (v0.6.0)</strong></a>
     ・
     <a href="#english-summary-for-alesha">English Summary</a>
