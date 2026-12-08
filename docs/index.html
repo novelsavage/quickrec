@@ -1098,10 +1098,11 @@
     var drawerTitleEl = document.getElementById('drawer-title');
     var drawerBodyEl = document.getElementById('drawer-body');
     var overviewEl = document.getElementById('overview');
+    var overviewHeadingEl = document.getElementById('ov-heading');
     var overviewGridEl = document.getElementById('overview-grid');
 
-    // 'en' (English primary + concise Japanese sub) or 'ja' (Japanese primary + concise English sub)
-    var langMode = 'en';
+    // 'ja' (Japanese primary + concise English sub) or 'en' (English primary + concise Japanese sub)
+    var langMode = 'ja';
     var curIndex = -1;
     var currentScale = 1;
     var activeCleanup = null;
@@ -1206,17 +1207,17 @@
       {
         id: 'f01',
         num: '01',
-        title: pair('QuickRec', 'QuickRec'),
-        sub: pair('One button. Any AI. Offline Japanese ASR.', '物理ボタン 1 つで即録音、好きな AI へ直行。'),
+        title: { en: 'QuickRec', ja: 'QuickRec' },
+        sub: { en: 'One button. Any AI. Offline Japanese ASR.', ja: '物理ボタン 1 つで即録音、好きな AI へ直行。' },
         note: {
           en: 'Hi Alesha and everyone. This is QuickRec — one small Android tool I built for capturing thoughts with a single hardware button and routing them straight to any AI agent.',
           ja: 'ワンボタン即録音・完全オフライン日本語文字起こし・AI直行送信を備えた Android プロトタイプ QuickRec (v0.6.0) のタイトル。'
         },
         render: function () {
-          var p = pair('One button. Any AI. Offline Japanese ASR.', '物理ボタン 1 つで即録音、好きな AI へ。');
+          var p = pair('One button. Any AI. Offline Japanese ASR.', '物理ボタン 1 つで即録音、好きな AI へ直行。');
           return (
             '<div class="frame-pad">' +
-              '<div class="kicker" data-in style="--d:0ms">GLOBAL ENGINEER · WEEK 11 · ONE SMALL THING</div>' +
+              '<div class="kicker" data-in style="--d:0ms">' + pick('GLOBAL ENGINEER · WEEK 11 · ONE SMALL THING', 'GLOBAL ENGINEER · WEEK 11 · 小さな困りごとを解く') + '</div>' +
               '<div class="f01-center">' +
                 '<div style="max-width:1180px;">' +
                   '<h1 class="f01-wordmark" data-in style="--d:60ms">' +
@@ -1234,13 +1235,13 @@
                 '<div class="f01-author">' +
                   '<div class="avatar-me" data-k="me"><img src="assets/mori-icon.jpg" alt="Moriumi Maeda" /></div>' +
                   '<div>' +
-                    '<div style="font-size:24px;font-weight:800;">Moriumi Maeda · 前田 守海</div>' +
-                    '<div style="font-size:19px;color:var(--sub);">Reitaku University · Faculty of Engineering · 2026.12.08</div>' +
+                    '<div style="font-size:24px;font-weight:800;">前田 守海 · Moriumi Maeda</div>' +
+                    '<div style="font-size:19px;color:var(--sub);">' + pick('Reitaku University · Faculty of Engineering · 2026.12.08', '麗澤大学 工学部 · 2026.12.08') + '</div>' +
                   '</div>' +
                 '</div>' +
                 '<div class="f01-links">' +
-                  '<a class="pill-link" href="' + REPO_URL + '" target="_blank" rel="noopener">GitHub Repo ↗</a>' +
-                  '<a class="pill-link is-red" href="' + APK_URL + '" target="_blank" rel="noopener">Download v0.6.0 APK ↗</a>' +
+                  '<a class="pill-link" href="' + REPO_URL + '" target="_blank" rel="noopener">' + pick('GitHub Repo ↗', 'GitHub リポジトリ ↗') + '</a>' +
+                  '<a class="pill-link is-red" href="' + APK_URL + '" target="_blank" rel="noopener">' + pick('Download v0.6.0 APK ↗', 'v0.6.0 APK をダウンロード ↗') + '</a>' +
                 '</div>' +
               '</div>' +
             '</div>'
@@ -1250,8 +1251,8 @@
       {
         id: 'f02',
         num: '02',
-        title: pair('One thing: The Friction', 'One thing：解く小さな困りごと'),
-        sub: pair('3 steps before writing is too many.', '「ロック解除 → アプリ → 入力」の 3 ステップが面倒で忘れる'),
+        title: { en: 'One thing: The Friction', ja: 'One thing：解く小さな困りごと' },
+        sub: { en: '3 steps before writing is too many.', ja: '「ロック解除 → アプリ → 入力」の 3 ステップが面倒で忘れる' },
         isWarn: true,
         note: {
           en: 'Even a quick task gets forgotten when you have to unlock your phone, find a memo app, and type. Worse, new physical AI buttons like Nothing Phone (3a)’s Essential Key lock you into one vendor app.',
@@ -1261,42 +1262,44 @@
           var h = pair('3 steps is <span class="hl hl-red">too many.</span>', '書く前の 3 ステップが <span class="hl hl-red">面倒すぎる。</span>');
           var s = pair(
             'Plus: hardware AI buttons (like Essential Key) lock you into one vendor app.',
-            'しかも専用 AI ボタンは純正アプリに固定されがち。物理キー 1 つで自分の AI へ繋ぎたい。'
+            'さらに Essential Key 等の物理 AI ボタンも純正アプリ固定。好きな AI へ直結させたい。'
           );
+          var subNote = pick('「ロック解除 → アプリ → 入力」を物理ボタン 1 つへ。', '3 steps before typing → collapsed into one hardware press.');
           return (
             '<div class="frame-pad">' +
-              '<div class="kicker is-red" data-in style="--d:0ms">01 / ONE THING · THE FRICTION</div>' +
+              '<div class="kicker is-red" data-in style="--d:0ms">' + pick('01 / ONE THING · THE FRICTION', '01 / ONE THING · 解くべき小さな摩擦') + '</div>' +
               '<div class="f02-grid">' +
                 '<div>' +
                   '<h2 class="headline" data-in style="--d:60ms">' + h.main + '</h2>' +
                   '<p class="subline" data-in style="--d:110ms">' + s.main + '</p>' +
                   '<div class="friction-stack" data-in style="--d:170ms">' +
-                    '<div class="friction-pill js-fp">1. Unlock</div>' +
+                    '<div class="friction-pill js-fp">' + pick('1. Unlock', '1. ロック解除') + '</div>' +
                     '<span class="friction-arrow">→</span>' +
-                    '<div class="friction-pill js-fp">2. Open App</div>' +
+                    '<div class="friction-pill js-fp">' + pick('2. Open App', '2. アプリ起動') + '</div>' +
                     '<span class="friction-arrow">→</span>' +
-                    '<div class="friction-pill js-fp">3. Type</div>' +
+                    '<div class="friction-pill js-fp">' + pick('3. Type', '3. 手入力') + '</div>' +
                   '</div>' +
-                  '<p class="subline" style="font-size:23px;margin-top:26px;" data-in style="--d:220ms">' + h.sub + ' — ' + s.sub + '</p>' +
+                  '<p class="subline" style="font-size:23px;margin-top:26px;" data-in style="--d:220ms">' + subNote + '</p>' +
                 '</div>' +
-                '<div class="sidekey-stage" id="js-sidekey-stage" data-in style="--d:140ms" title="Click to trigger button press">' +
-                  '<svg viewBox="0 0 460 540" style="width:100%;height:100%;display:block;">' +
-                    '<rect x="0" y="0" width="290" height="540" fill="#17171B"/>' +
+                '<div class="sidekey-stage" id="js-sidekey-stage" data-in style="--d:140ms" title="' + pick('Click to trigger button press', 'クリックで物理ボタン押下をテスト') + '">' +
+                  '<svg viewBox="0 0 540 540" style="width:100%;height:100%;display:block;">' +
+                    '<rect x="0" y="0" width="280" height="540" fill="#17171B"/>' +
                     '<g id="js-pwr-grp" style="transition:transform 140ms ease;">' +
-                      '<rect x="290" y="138" width="14" height="92" rx="4" fill="#D4D4D8"/>' +
-                      '<text x="322" y="191" fill="rgba(255,255,255,0.58)" font-family="JetBrains Mono" font-size="18" font-weight="700">Power (Long Press)</text>' +
+                      '<rect x="280" y="138" width="14" height="92" rx="4" fill="#D4D4D8"/>' +
+                      '<text x="316" y="190" fill="rgba(255,255,255,0.68)" font-family="Noto Sans JP, JetBrains Mono, sans-serif" font-size="18" font-weight="700">' + pick('Power (Long Press)', '電源ボタン (長押し)') + '</text>' +
                     '</g>' +
                     '<g id="js-ek-grp" style="transition:transform 140ms cubic-bezier(.22,1,.36,1);">' +
-                      '<rect x="290" y="294" width="18" height="62" rx="9" fill="#E32626"/>' +
-                      '<text x="322" y="331" fill="#FF8A8A" font-family="JetBrains Mono" font-size="18" font-weight="700">Essential Key</text>' +
+                      '<rect x="280" y="294" width="18" height="62" rx="9" fill="#E32626"/>' +
+                      '<text x="316" y="324" fill="#FF8A8A" font-family="JetBrains Mono, Noto Sans JP, sans-serif" font-size="18" font-weight="700">Essential Key</text>' +
+                      '<text x="316" y="348" fill="rgba(255,160,160,0.75)" font-family="Noto Sans JP, sans-serif" font-size="14" font-weight="600">' + pick('Vendor-locked button', '純正固定の専用 AI キー') + '</text>' +
                     '</g>' +
-                    '<line x1="290" y1="0" x2="290" y2="540" stroke="#8E8E94" stroke-width="5"/>' +
-                    '<circle cx="145" cy="270" r="14" fill="#E32626" opacity="0.9"/>' +
+                    '<line x1="280" y1="0" x2="280" y2="540" stroke="#8E8E94" stroke-width="5"/>' +
+                    '<circle cx="140" cy="270" r="14" fill="#E32626" opacity="0.9"/>' +
                   '</svg>' +
-                  '<div class="sidekey-hint">Click to trigger physical press simulation</div>' +
+                  '<div class="sidekey-hint">' + pick('Click to trigger physical press simulation', 'クリックで物理ボタン押下をシミュレーション') + '</div>' +
                 '</div>' +
               '</div>' +
-              '<div class="kicker" style="color:var(--faint);">QUICKREC · HARDWARE TRIGGER LAYER</div>' +
+              '<div class="kicker" style="color:var(--faint);">' + pick('QUICKREC · HARDWARE TRIGGER LAYER', 'QUICKREC · 物理ボタンをオープンな AI 入口へ') + '</div>' +
             '</div>'
           );
         },
@@ -1316,7 +1319,7 @@
             timers.push(setTimeout(function () { ekGrp.style.transform = 'translateX(0px)'; }, 180));
             var r = document.createElement('div');
             r.className = 'press-ripple';
-            r.style.left = '62%';
+            r.style.left = '53%';
             r.style.top = '60%';
             stage.appendChild(r);
             timers.push(setTimeout(function () { if (r.parentNode) r.remove(); }, 1150));
@@ -1335,8 +1338,8 @@
       {
         id: 'f03',
         num: '03',
-        title: pair('Live Interactive Flow', '1 タップ完結ライブフロー'),
-        sub: pair('Press, speak, and dispatch straight to any AI.', '押す → 波形録音 → 日本語変換 → 1 タップ AI 直行'),
+        title: { en: 'Live Interactive Flow', ja: '1 タップ完結ライブフロー' },
+        sub: { en: 'Press, speak, and dispatch straight to any AI.', ja: '押す → 波形録音 → 日本語変換 → 1 タップ AI 直行' },
         note: {
           en: 'Here is the live interaction loop: pressing Essential Key floats a tiny bar over whatever app is open, samples a smooth 25Hz waveform, runs offline Japanese ReazonSpeech in ~472ms, and fires straight into any installed AI app.',
           ja: '物理キーを押すと裏のアプリを出さず極小バーが浮かび、ハイブリッド波形が動き、472msで日本語文字起こしをしてそのまま各AIアプリへ直行する一連のフロー。'
@@ -1347,29 +1350,29 @@
             '<div class="frame-pad">' +
               '<div style="display:flex;align-items:flex-end;justify-content:space-between;">' +
                 '<div>' +
-                  '<div class="kicker" data-in style="--d:0ms">02 / LIVE FLOW · ONE ACTION</div>' +
+                  '<div class="kicker" data-in style="--d:0ms">' + pick('02 / LIVE FLOW · ONE ACTION', '02 / ライブフロー · 1 タップ完結') + '</div>' +
                   '<h2 class="headline" data-in style="--d:50ms">' + h.main + '</h2>' +
                 '</div>' +
-                '<button type="button" class="pill-link" id="js-replay-flow" data-in style="--d:100ms">↻ Replay Flow</button>' +
+                '<button type="button" class="pill-link" id="js-replay-flow" data-in style="--d:100ms">' + pick('↻ Replay Flow', '↻ もう一度再生') + '</button>' +
               '</div>' +
               '<div class="flow-board">' +
                 '<div class="flow-trigger-card" id="js-f03-trig" data-in style="--d:90ms">' +
-                  '<div class="kicker is-red">STEP 1 · TRIGGER</div>' +
+                  '<div class="kicker is-red">' + pick('STEP 1 · TRIGGER', 'STEP 1 · トリガー') + '</div>' +
                   '<svg viewBox="0 0 108 108" width="96" height="96">' +
                     '<rect x="0" y="0" width="75" height="108" rx="18" fill="#17171B"/>' +
                     '<rect x="75" y="31" width="5" height="17" rx="1.5" fill="#D4D4D8"/>' +
                     '<rect x="75" y="59" width="6" height="12" rx="3" fill="#E32626"/>' +
                     '<line x1="75" y1="6" x2="75" y2="102" stroke="#8E8E94" stroke-width="2.5"/>' +
                   '</svg>' +
-                  '<div style="font-size:23px;font-weight:800;">Essential Key / Power</div>' +
-                  '<div style="font-size:17px;color:var(--sub);">Instant start over any app</div>' +
+                  '<div style="font-size:23px;font-weight:800;">' + pick('Essential Key / Power', 'Essential Key / 電源長押し') + '</div>' +
+                  '<div style="font-size:17px;color:var(--sub);">' + pick('Instant start over any app', 'どの画面からでも即起動') + '</div>' +
                 '</div>' +
 
                 '<div class="flow-phone" data-in style="--d:140ms">' +
-                  '<div class="flow-bg-app">STEP 2 &amp; 3 · Background app stays open (Browser / X / Notes)</div>' +
+                  '<div class="flow-bg-app">' + pick('STEP 2 &amp; 3 · Background app stays open (Browser / X / Notes)', 'STEP 2 &amp; 3 · ブラウザや X を開いたまま上に重ねて録音') + '</div>' +
                   '<div class="flow-stt-box" id="js-f03-stt">' +
-                    '<div style="display:flex;justify-content:space-between;font-family:JetBrains Mono;font-size:14px;color:rgba(255,255,255,0.6);">' +
-                      '<span>ReazonSpeech (JA Offline)</span>' +
+                    '<div style="display:flex;justify-content:space-between;font-family:JetBrains Mono, Noto Sans JP, sans-serif;font-size:14px;color:rgba(255,255,255,0.6);">' +
+                      '<span>' + pick('ReazonSpeech (JA Offline)', 'ReazonSpeech（日本語・完全オフライン）') + '</span>' +
                       '<span id="js-f03-ms" style="color:#69DB7C;">0 ms</span>' +
                     '</div>' +
                     '<div id="js-f03-text" style="font-size:24px;font-weight:700;color:#ffffff;min-height:36px;"></div>' +
@@ -1378,12 +1381,12 @@
                     '<span style="width:12px;height:12px;border-radius:50%;background:#E32626;flex-shrink:0;"></span>' +
                     '<span class="mono" id="js-f03-clock" style="font-size:18px;font-weight:700;">00:00</span>' +
                     '<canvas id="js-f03-wave" width="320" height="44" style="flex:1;height:44px;display:block;"></canvas>' +
-                    '<span style="background:#E32626;padding:6px 16px;border-radius:999px;font-size:15px;font-weight:700;">完了</span>' +
+                    '<span style="background:#E32626;padding:6px 16px;border-radius:999px;font-size:15px;font-weight:700;">' + pick('Done', '完了') + '</span>' +
                   '</div>' +
                 '</div>' +
 
                 '<div style="position:relative;" data-in style="--d:180ms">' +
-                  '<div class="kicker" style="margin-bottom:14px;">STEP 4 · DIRECT AI HANDOFF (NO SHARE SHEET)</div>' +
+                  '<div class="kicker" style="margin-bottom:14px;">' + pick('STEP 4 · DIRECT AI HANDOFF (NO SHARE SHEET)', 'STEP 4 · OS 共有シートを飛ばして AI へ直行') + '</div>' +
                   '<div class="flow-targets" id="js-f03-targets">' +
                     '<div class="flow-target-node">Gemini</div>' +
                     '<div class="flow-target-node">ChatGPT</div>' +
@@ -1394,7 +1397,7 @@
                   '</div>' +
                 '</div>' +
               '</div>' +
-              '<div class="kicker" style="color:var(--faint);">TEXT + .M4A AUDIO + CLIPBOARD AUTO-COPY</div>' +
+              '<div class="kicker" style="color:var(--faint);">' + pick('TEXT + .M4A AUDIO + CLIPBOARD AUTO-COPY', 'テキスト ＋ 音声 (.m4a) ＋ クリップボード自動コピー対応') + '</div>' +
             '</div>'
           );
         },
@@ -1489,8 +1492,8 @@
       {
         id: 'f04',
         num: '04',
-        title: pair('The Prototype on Hardware', 'Nothing Phone (3a) 実機UI'),
-        sub: pair('Radical subtraction UI + transparent button trigger.', 'Nothing 準拠の引き算 UI と実測マイク切替'),
+        title: { en: 'The Prototype on Hardware', ja: 'Nothing Phone (3a) 実機UI' },
+        sub: { en: 'Radical subtraction UI + transparent button trigger.', ja: 'Nothing 準拠の引き算 UI と実測マイク切替' },
         note: {
           en: 'The home screen removes all clutter: only a dot-matrix clock, thin waveform, red trigger, and 1-row mic switch (Phone mic vs. Redmi Buds). Three leader callouts explain the hardware/software stack.',
           ja: '5x7ドット時計・極細波形・赤ボタン・最下部1行マイク切替だけのミニマル画面。左右のリーダー線で3つのコアをシンプルに説明。'
@@ -1500,7 +1503,7 @@
           return (
             '<div class="frame-pad">' +
               '<div>' +
-                '<div class="kicker" data-in style="--d:0ms">03 / THE PROTOTYPE · ANDROID NATIVE (MINSDK 29)</div>' +
+                '<div class="kicker" data-in style="--d:0ms">' + pick('03 / THE PROTOTYPE · ANDROID NATIVE (MINSDK 29)', '03 / 実機プロトタイプ · ANDROID NATIVE (MINSDK 29)') + '</div>' +
                 '<h2 class="headline" style="font-size:74px;" data-in style="--d:50ms">' + h.main + '</h2>' +
               '</div>' +
               '<div class="proto-stage">' +
@@ -1510,12 +1513,12 @@
                   '<path class="svg-line-draw js-draw" d="M 1225,355 L 998,355" stroke="#e32626" stroke-width="2.5" fill="none"/>' +
                 '</svg>' +
                 '<div class="callout" style="left:0;top:72px;" data-in style="--d:140ms">' +
-                  '<div class="kicker">UI DESIGN</div>' +
+                  '<div class="kicker">' + pick('UI DESIGN', '引き算の UI 設計') + '</div>' +
                   '<h3>' + pick('5×7 Dot Clock + Red Trigger', 'ドット時計＆最小ホーム') + '</h3>' +
                   '<p>' + pick('History (=) and Settings (⚙) tucked away cleanly.', '履歴・設定・エンジン切替は上端に隠し、迷わない。') + '</p>' +
                 '</div>' +
                 '<div class="callout" style="left:0;bottom:72px;border-color:#b7d9bd;" data-in style="--d:220ms">' +
-                  '<div class="kicker" style="color:var(--green);">AUDIO ROUTING</div>' +
+                  '<div class="kicker" style="color:var(--green);">' + pick('AUDIO ROUTING', 'マイク自動切替') + '</div>' +
                   '<h3>' + pick('Live Mic Switcher (BT / Built-in)', 'Bluetooth / 本体マイク実測切替') + '</h3>' +
                   '<p>' + pick('1-tap toggle with AudioDeviceCallback & routedDevice verification.', '実測接続デバイス名を表示し、録音後に audio mode を即復元。') + '</p>' +
                 '</div>' +
@@ -1525,12 +1528,12 @@
                   '<img src="assets/screen-home.png" alt="QuickRec Home Screen" />' +
                 '</div>' +
                 '<div class="callout" style="right:0;top:248px;border-color:#ebc2b9;" data-in style="--d:180ms">' +
-                  '<div class="kicker is-red">HARDWARE HOOK</div>' +
+                  '<div class="kicker is-red">' + pick('HARDWARE HOOK', '物理キー連携') + '</div>' +
                   '<h3>' + pick('Essential Key &amp; Power Long-Press', '物理ボタン独立オーバーレイ') + '</h3>' +
-                  '<p>' + pick('singleInstance task keeps background apps visible cleanly.', 'VoiceInteractionService とキー学習 AccessibilityService の二刀流。') + '</p>' +
+                  '<p>' + pick('singleInstance task keeps background apps visible cleanly.', 'VoiceInteractionService とキー学習の二刀流で重ねて起動。') + '</p>' +
                 '</div>' +
               '</div>' +
-              '<div class="kicker" style="color:var(--faint);">REAL DEVICE SCREENSHOT · NOTHING PHONE (3A)</div>' +
+              '<div class="kicker" style="color:var(--faint);">' + pick('REAL DEVICE SCREENSHOT · NOTHING PHONE (3A)', '実機スクリーンショット · NOTHING PHONE (3A)') + '</div>' +
             '</div>'
           );
         },
@@ -1545,28 +1548,61 @@
       {
         id: 'f05',
         num: '05',
-        title: pair('AI Workflow: 6 Iterations', 'AI 駆動開発：1 日 6 イテレーション'),
-        sub: pair('Built with Google Antigravity + Tailscale Wireless ADB.', 'Google Antigravity × Tailscale 無線デバッグで高速改善'),
+        title: { en: 'AI Workflow: 6 Iterations', ja: 'AI 駆動開発：1 日 6 イテレーション' },
+        sub: { en: 'Built with Google Antigravity + Tailscale Wireless ADB.', ja: 'Google Antigravity × Tailscale 無線デバッグで高速改善' },
         note: {
           en: 'I used Google Antigravity to prototype three HTML concepts first, port the simplest one into Jetpack Compose, and iterate live over Tailscale wireless ADB across six releases in one day.',
           ja: 'HTMLでのUI検証→Kotlin実装→実機スクショとログ確認→改修のループを、Tailscale ADB経由でv0.1からv0.6まで6回回した開発プロセス。'
         },
+        getSteps: function () {
+          return [
+            {
+              v: 'v0.1',
+              badge: pick('v0.1 · CORE PROTOTYPE', 'v0.1 · 録音と物理キー基盤'),
+              title: pick('Core Capture', '録音＋物理キー'),
+              desc: pick('Foreground .m4a recording, default Assistant hook, key learning AccessibilityService, and Webhook POST.', 'フォアグラウンド .m4a 録音、標準アシスタント連携、キー学習サービス、Webhook POST を実装。')
+            },
+            {
+              v: 'v0.2',
+              badge: pick('v0.2 · NOTHING UI & BT MIC', 'v0.2 · NOTHING UI ＋ マイク切替'),
+              title: pick('Nothing UI + BT', 'Nothing UI＋BT'),
+              desc: pick('Redesigned into pure black Nothing minimalism + real-time Bluetooth / internal mic routing switcher.', '純黒の Nothing ミニマル UI へ刷新し、Bluetooth / 本体マイクのリアルタイム切替を搭載。')
+            },
+            {
+              v: 'v0.3',
+              badge: pick('v0.3 · MINI BAR & AI SHEET', 'v0.3 · 極小バー ＋ AI 直送り'),
+              title: pick('Overlay + STT', '極小バー＋STT'),
+              desc: pick('Floating mini-bar overlay, direct AI intent handoff sheet, sherpa-onnx SenseVoice & OS STT.', '画面上に浮かぶ極小録音バー、AI 直行送信シート、sherpa-onnx & OS 音声認識を追加。')
+            },
+            {
+              v: 'v0.4',
+              badge: pick('v0.4 · ESSENTIAL KEY ISOLATION', 'v0.4 · ESSENTIAL KEY 完全独立'),
+              title: pick('Task Isolation', 'タスク分離改善'),
+              desc: pick('Fixed Essential Key task leak via singleInstance separation + 25Hz scrolling waveform.', 'singleInstance 分離で本体アプリが一瞬開く挙動を解消し、25Hz スクロール波形を追加。')
+            },
+            {
+              v: 'v0.5',
+              badge: pick('v0.5 · OSS HYBRID VISUALIZER', 'v0.5 · OSS ハイブリッド波形'),
+              title: pick('OSS Visualizer', 'OSS 波形＋実寸アイコン'),
+              desc: pick('Hybrid meter (Open WebUI ^1.45 × LiveKit ceiling × Pipecat decay) + Phone (3a) proportional icon.', 'Open WebUI ^1.45 × LiveKit × Pipecat のハイブリッド波形と Phone (3a) 実測比率アイコンを導入。')
+            },
+            {
+              v: 'v0.6',
+              badge: pick('v0.6 · REAZONSPEECH JAPANESE ASR', 'v0.6 · 日本語特化 REAZONSPEECH'),
+              title: pick('Japanese ASR', '日本語 ASR 特化'),
+              desc: pick('Switched to 35k-hr Japanese ReazonSpeech v2 + Hann-windowed Sinc resampler + 17/17 unit tests.', '3.5万時間学習の日本語 ReazonSpeech v2 ＋ Hann Sinc リサンプラー導入（テスト 17/17 通過）。')
+            }
+          ];
+        },
         render: function () {
           var h = pair('<span class="hl hl-blue">6 iterations</span> in 1 day.', '1 日で回した <span class="hl hl-blue">6 段階の進化。</span>');
-          var steps = [
-            { v: 'v0.1', title: 'Core Capture', desc: 'Foreground .m4a recording, default Assistant hook, key learning AccessibilityService, and Webhook POST.' },
-            { v: 'v0.2', title: 'Nothing UI + BT', desc: 'Redesigned into pure black Nothing minimalism + real-time Bluetooth / internal mic routing switcher.' },
-            { v: 'v0.3', title: 'Overlay + STT', desc: 'Floating mini-bar overlay, direct AI intent handoff sheet, sherpa-onnx SenseVoice & OS STT.' },
-            { v: 'v0.4', title: 'Task Isolation', desc: 'Fixed Essential Key task leak via singleInstance separation + 25Hz scrolling waveform.' },
-            { v: 'v0.5', title: 'OSS Visualizer', desc: 'Hybrid meter (Open WebUI ^1.45 × LiveKit ceiling × Pipecat decay) + Phone (3a) proportional icon.' },
-            { v: 'v0.6', title: 'Japanese ASR', desc: 'Defaulted to 35k-hr Japanese ReazonSpeech v2 + Hann-windowed Sinc resampler + 17/17 tests.' }
-          ];
+          var steps = this.getSteps();
           return (
             '<div class="frame-pad">' +
               '<div>' +
-                '<div class="kicker" data-in style="--d:0ms">04 / AI WORKFLOW · GOOGLE ANTIGRAVITY × TAILSCALE ADB</div>' +
+                '<div class="kicker" data-in style="--d:0ms">' + pick('04 / AI WORKFLOW · GOOGLE ANTIGRAVITY × TAILSCALE ADB', '04 / AI 駆動開発 · GOOGLE ANTIGRAVITY × TAILSCALE ADB') + '</div>' +
                 '<h2 class="headline" data-in style="--d:50ms">' + h.main + '</h2>' +
-                '<p class="subline" data-in style="--d:100ms">' + pick('Click any version node to inspect what changed from HTML prototype to on-device APK.', 'HTML プロトタイプから実機 APK v0.6.0 までの開発ループ（ノードをクリックで詳細表示）。') + '</p>' +
+                '<p class="subline" data-in style="--d:100ms">' + pick('Click any version node to inspect what changed from HTML prototype to on-device APK.', 'HTML プロトタイプから実機 APK v0.6.0 までの開発ループ（各ノードをクリックで詳細を表示）。') + '</p>' +
               '</div>' +
               '<div class="tl-wrap">' +
                 '<div class="tl-track" id="js-tl-track">' +
@@ -1582,25 +1618,18 @@
                 '</div>' +
                 '<div class="tl-detail-card" data-in style="--d:260ms">' +
                   '<div>' +
-                    '<div class="kicker is-red" id="js-tl-ver">v0.6 · LATEST</div>' +
+                    '<div class="kicker is-red" id="js-tl-ver">' + steps[5].badge + '</div>' +
                     '<div id="js-tl-desc" style="font-size:27px;font-weight:700;margin-top:8px;line-height:1.4;">' + steps[5].desc + '</div>' +
                   '</div>' +
-                  '<div class="mono" style="font-size:20px;color:var(--sub);shrink:0;">17/17 tests</div>' +
+                  '<div class="mono" style="font-size:20px;color:var(--sub);flex-shrink:0;">' + pick('17/17 tests', '17/17 テスト通過') + '</div>' +
                 '</div>' +
               '</div>' +
-              '<div class="kicker" style="color:var(--faint);">HTML PROTOTYPE → JETPACK COMPOSE → SHERPA-ONNX NATIVE</div>' +
+              '<div class="kicker" style="color:var(--faint);">' + pick('HTML PROTOTYPE → JETPACK COMPOSE → SHERPA-ONNX NATIVE', 'HTML UI検証 → JETPACK COMPOSE 実装 → SHERPA-ONNX 実機推論') + '</div>' +
             '</div>'
           );
         },
         mount: function (el) {
-          var steps = [
-            { v: 'v0.1 · CORE PROTOTYPE', desc: 'Foreground .m4a recording, default Assistant hook, key learning AccessibilityService, and Webhook POST.' },
-            { v: 'v0.2 · NOTHING UI & BT MIC', desc: 'Redesigned into pure black Nothing minimalism + real-time Bluetooth / internal mic routing switcher.' },
-            { v: 'v0.3 · MINI BAR & AI SHEET', desc: 'Floating mini-bar overlay, direct AI intent handoff sheet, sherpa-onnx SenseVoice & OS STT.' },
-            { v: 'v0.4 · ESSENTIAL KEY ISOLATION', desc: 'Fixed Essential Key task leak via singleInstance separation + 25Hz scrolling waveform.' },
-            { v: 'v0.5 · OSS HYBRID VISUALIZER', desc: 'Hybrid meter (Open WebUI ^1.45 × LiveKit ceiling × Pipecat decay) + Phone (3a) proportional icon.' },
-            { v: 'v0.6 · REAZONSPEECH JAPANESE ASR', desc: 'Switched to 35k-hr Japanese ReazonSpeech v2 + Hann-windowed Sinc resampler + 17/17 unit tests.' }
-          ];
+          var steps = this.getSteps();
           var nodes = el.querySelectorAll('[data-tl]');
           var fill = el.querySelector('#js-tl-fill');
           var verEl = el.querySelector('#js-tl-ver');
@@ -1612,7 +1641,7 @@
             cur = idx;
             nodes.forEach(function (n, i) { n.classList.toggle('is-active', i === idx); });
             if (fill) fill.style.width = ((idx / 5) * 100) + '%';
-            if (verEl) verEl.textContent = steps[idx].v;
+            if (verEl) verEl.textContent = steps[idx].badge;
             if (descEl) descEl.textContent = steps[idx].desc;
           }
 
@@ -1640,8 +1669,8 @@
       {
         id: 'f06',
         num: '06',
-        title: pair('Improvement #1: Japanese ASR', '改善 #1：日本語音声認識の劇的改善'),
-        sub: pair('Multilingual broke; ReazonSpeech v2 nailed Japanese.', '多言語モデルでの文字崩れを、日本語特化＋デコード改善で解決'),
+        title: { en: 'Improvement #1: Japanese ASR', ja: '改善 #1：日本語音声認識の劇的改善' },
+        sub: { en: 'Multilingual broke; ReazonSpeech v2 nailed Japanese.', ja: '多言語モデルでの文字崩れを、日本語特化＋デコード改善で解決' },
         note: {
           en: 'Testing with real Japanese speech on device exposed catastrophic SenseVoice errors like "MA T日" and "麻迷 T". Replacing it with 35,000-hour Japanese ReazonSpeech v2 plus Sinc anti-aliased resampling fixed sentence structure in 355–472ms.',
           ja: '実機ログで SenseVoice が日本語を「MA T日」「麻迷 T」と誤変換した問題に対し、ReazonSpeech v2 とローパスリサンプラーを導入し 355-472ms 推論へ改善した実績。'
@@ -1651,30 +1680,30 @@
           return (
             '<div class="frame-pad">' +
               '<div>' +
-                '<div class="kicker" data-in style="--d:0ms">05 / TEST &amp; IMPROVEMENT #1 · REAL DEVICE LOGS</div>' +
+                '<div class="kicker" data-in style="--d:0ms">' + pick('05 / TEST &amp; IMPROVEMENT #1 · REAL DEVICE LOGS', '05 / 検証と改善 #1 · 実機ログ実測値') + '</div>' +
                 '<h2 class="headline" data-in style="--d:50ms">' + h.main + '</h2>' +
               '</div>' +
               '<div class="asr-compare">' +
                 '<div class="asr-card is-bad" data-in style="--d:110ms">' +
-                  '<div class="kicker is-red">BEFORE · SENSEVOICE-SMALL (MULTILINGUAL)</div>' +
+                  '<div class="kicker is-red">' + pick('BEFORE · SENSEVOICE-SMALL (MULTILINGUAL)', '改善前 · SENSEVOICE-SMALL（多言語モデル）') + '</div>' +
                   '<div class="asr-sample asr-glitch">"MA T日" <span style="font-size:18px;opacity:0.7;">(209ms)</span></div>' +
                   '<div class="asr-sample asr-glitch">"麻迷 T" <span style="font-size:18px;opacity:0.7;">(240ms)</span></div>' +
-                  '<div class="asr-sample asr-glitch">"啊啊啊 TESTO TEST"</div>' +
-                  '<p style="margin:4px 0 0;font-size:20px;color:var(--red-ink);">Cross-lingual noise + linear resample aliasing made Japanese unusable.</p>' +
+                  '<div class="asr-sample asr-glitch">"啊啊啊 TESTO TESTO TEST" <span style="font-size:18px;opacity:0.7;">(2552ms)</span></div>' +
+                  '<p style="margin:4px 0 0;font-size:20px;color:var(--red-ink);">' + pick('Cross-lingual noise + linear resample aliasing made Japanese unusable.', '多言語モデルの他言語誤認と単純線形リサンプルで日本語が実用外に。') + '</p>' +
                 '</div>' +
                 '<div style="text-align:center;font-family:JetBrains Mono;font-size:54px;font-weight:700;color:var(--ink);" data-in style="--d:160ms">→</div>' +
                 '<div class="asr-card is-good" data-in style="--d:210ms">' +
-                  '<div class="kicker" style="color:var(--green);">AFTER · REAZONSPEECH V2 + SINC LOW-PASS</div>' +
+                  '<div class="kicker" style="color:var(--green);">' + pick('AFTER · REAZONSPEECH V2 + SINC LOW-PASS', '改善後 · REAZONSPEECH V2 ＋ SINC ローパス') + '</div>' +
                   '<div style="display:flex;align-items:baseline;gap:16px;">' +
                     '<span class="asr-metric" id="js-asr-ms">0 ms</span>' +
-                    '<span style="font-size:20px;font-weight:700;color:var(--green-ink);">warm offline CPU inference</span>' +
+                    '<span style="font-size:20px;font-weight:700;color:var(--green-ink);">' + pick('warm offline CPU inference', '完全オフライン CPU 推論（2回目以降）') + '</span>' +
                   '</div>' +
                   '<div class="asr-sample" style="color:var(--green-ink);">"うわあっマイクテストマイクテスト"</div>' +
                   '<div class="asr-sample" style="color:var(--green-ink);">"これからハノテーションの作業を始めます"</div>' +
                   '<p style="margin:4px 0 0;font-size:20px;color:var(--green-ink);">' + pick('Clean Japanese grammar offline; downstream AI fixes minor jargon typos.', '助詞や文脈を正確に認識。専門カタカナ語の揺れも渡した先の AI が自動補完。') + '</p>' +
                 '</div>' +
               '</div>' +
-              '<div class="kicker" style="color:var(--faint);">MEASURED FROM DEVICE FILES/RECORDINGS_META.JSON</div>' +
+              '<div class="kicker" style="color:var(--faint);">' + pick('MEASURED FROM DEVICE FILES/RECORDINGS_META.JSON', '実機 recordings_meta.json の実測ログより（Nothing Phone 3a）') + '</div>' +
             '</div>'
           );
         },
@@ -1698,8 +1727,8 @@
       {
         id: 'f07',
         num: '07',
-        title: pair('Improvement #2: Feel & Craft', '改善 #2：触り心地を変える 3 つの修正'),
-        sub: pair('Isolated overlay, OSS hybrid meter, proportional icon.', 'タスク分離オーバーレイ・OSSハイブリッド波形・実寸比アイコン'),
+        title: { en: 'Improvement #2: Feel & Craft', ja: '改善 #2：触り心地を変える 3 つの修正' },
+        sub: { en: 'Isolated overlay, OSS hybrid meter, proportional icon.', ja: 'タスク分離オーバーレイ・OSSハイブリッド波形・実寸比アイコン' },
         note: {
           en: 'Three hardware-feel fixes from self-testing: isolated singleInstance overlay so MainActivity stops flashing, OSS hybrid visualizer calibration, and true Nothing Phone (3a) right-edge icon ratios. Next step is testing with classmates.',
           ja: '自機テストで直した3点と、これからクラスメイトへの試用テスト（One test）へ進めるステータスを明記。'
@@ -1709,56 +1738,56 @@
           return (
             '<div class="frame-pad">' +
               '<div>' +
-                '<div class="kicker" data-in style="--d:0ms">06 / TEST &amp; IMPROVEMENT #2 · HARDWARE FEEL</div>' +
+                '<div class="kicker" data-in style="--d:0ms">' + pick('06 / TEST &amp; IMPROVEMENT #2 · HARDWARE FEEL', '06 / 検証と改善 #2 · 触り心地の改修') + '</div>' +
                 '<h2 class="headline" style="font-size:76px;" data-in style="--d:50ms">' + h.main + '</h2>' +
               '</div>' +
               '<div class="fixes-grid">' +
                 '<div class="fix-card" data-in style="--d:100ms">' +
                   '<div class="fix-visual">' +
-                    '<div style="position:absolute;top:24px;left:24px;right:24px;bottom:84px;border:1px dashed rgba(255,255,255,0.2);border-radius:14px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.45);font-family:JetBrains Mono;font-size:15px;">User\'s active app stays here</div>' +
-                    '<div class="mini-overlay-demo"><span>● 00:04</span><span>Reazon</span><span style="color:#E32626;">■ 完了</span></div>' +
+                    '<div style="position:absolute;top:24px;left:24px;right:24px;bottom:84px;border:1px dashed rgba(255,255,255,0.2);border-radius:14px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.45);font-family:JetBrains Mono, Noto Sans JP, sans-serif;font-size:15px;">' + pick('User\'s active app stays here', '開いているアプリがそのまま残る') + '</div>' +
+                    '<div class="mini-overlay-demo"><span>● 00:04</span><span>Reazon</span><span style="color:#E32626;">■ ' + pick('Done', '完了') + '</span></div>' +
                   '</div>' +
                   '<div>' +
-                    '<div class="kicker is-red">V0.4 · ISOLATED TASK</div>' +
-                    '<div style="font-size:25px;font-weight:800;margin-top:6px;">No Main App Flash</div>' +
-                    '<div style="font-size:18px;color:var(--sub);margin-top:4px;">taskAffinity="" + singleInstance keeps Essential Key crisp like Power.</div>' +
+                    '<div class="kicker is-red">' + pick('V0.4 · ISOLATED TASK', 'V0.4 · タスク完全分離') + '</div>' +
+                    '<div style="font-size:25px;font-weight:800;margin-top:6px;">' + pick('No Main App Flash', '本体アプリを出さずに録音') + '</div>' +
+                    '<div style="font-size:18px;color:var(--sub);margin-top:4px;">' + pick('taskAffinity="" + singleInstance keeps Essential Key crisp like Power.', 'taskAffinity="" ＋ singleInstance で電源長押しと同等に極小バーだけ起動。') + '</div>' +
                   '</div>' +
                 '</div>' +
 
                 '<div class="fix-card" data-in style="--d:160ms">' +
                   '<div class="fix-visual" style="gap:14px;">' +
-                    '<div style="width:100%;display:flex;justify-content:space-between;font-family:JetBrains Mono;font-size:13px;color:rgba(255,255,255,0.55);">' +
-                      '<span>BEFORE v0.4 (Over-sensitive)</span>' +
+                    '<div style="width:100%;display:flex;justify-content:space-between;font-family:JetBrains Mono, Noto Sans JP, sans-serif;font-size:13px;color:rgba(255,255,255,0.55);">' +
+                      '<span>' + pick('BEFORE v0.4 (Over-sensitive)', '改善前 v0.4（息や環境音で張り付く）') + '</span>' +
                       '<span id="js-v04-pct">0%</span>' +
                     '</div>' +
                     '<canvas id="js-viz-before" width="420" height="72" style="width:100%;height:72px;"></canvas>' +
                     '<div style="width:100%;height:1px;background:rgba(255,255,255,0.14);"></div>' +
-                    '<div style="width:100%;display:flex;justify-content:space-between;font-family:JetBrains Mono;font-size:13px;color:#69DB7C;">' +
-                      '<span>AFTER · Open WebUI ^1.45 × LiveKit × Pipecat</span>' +
+                    '<div style="width:100%;display:flex;justify-content:space-between;font-family:JetBrains Mono, Noto Sans JP, sans-serif;font-size:13px;color:#69DB7C;">' +
+                      '<span>' + pick('AFTER · Open WebUI ^1.45 × LiveKit × Pipecat', '改善後 · Open WebUI ^1.45 × LiveKit × Pipecat') + '</span>' +
                       '<span id="js-hyb-pct">0%</span>' +
                     '</div>' +
                     '<canvas id="js-viz-after" width="420" height="72" style="width:100%;height:72px;"></canvas>' +
                   '</div>' +
                   '<div>' +
-                    '<div class="kicker" style="color:var(--blue);">V0.5 · OSS HYBRID METER</div>' +
-                    '<div style="font-size:25px;font-weight:800;margin-top:6px;">Natural Dynamic Range</div>' +
-                    '<div style="font-size:18px;color:var(--sub);margin-top:4px;">Breath stays quiet; voice expands smoothly and drops fast.</div>' +
+                    '<div class="kicker" style="color:var(--blue);">' + pick('V0.5 · OSS HYBRID METER', 'V0.5 · OSS ハイブリッド波形') + '</div>' +
+                    '<div style="font-size:25px;font-weight:800;margin-top:6px;">' + pick('Natural Dynamic Range', '自然な抑揚・ノイズ抑制') + '</div>' +
+                    '<div style="font-size:18px;color:var(--sub);margin-top:4px;">' + pick('Breath stays quiet; voice expands smoothly and drops fast.', '呼吸や周囲の雑音は抑え、小声〜強調まで滑らかに反応。') + '</div>' +
                   '</div>' +
                 '</div>' +
 
                 '<div class="fix-card" data-in style="--d:220ms">' +
                   '<div class="fix-visual" style="gap:18px;">' +
                     '<img class="app-icon-img" data-k="app-icon" src="assets/app-icon.png" width="168" height="168" alt="Phone 3a Flat Icon" />' +
-                    '<div class="mono" style="font-size:15px;color:rgba(255,255,255,0.68);">Power 9.2% · Essential 6.2% · Outline Top</div>' +
+                    '<div class="mono" style="font-size:15px;color:rgba(255,255,255,0.68);">' + pick('Power 9.2% · Essential 6.2% · Outline Top', '電源 9.2% · Essential 6.2% · 輪郭線前面') + '</div>' +
                   '</div>' +
                   '<div>' +
-                    '<div class="kicker" style="color:var(--green);">V0.6 · FLAT HARDWARE ICON</div>' +
-                    '<div style="font-size:25px;font-weight:800;margin-top:6px;">True Phone (3a) Ratio</div>' +
-                    '<div style="font-size:18px;color:var(--sub);margin-top:4px;">Outline layer sits cleanly above protruding glossy/matte keys.</div>' +
+                    '<div class="kicker" style="color:var(--green);">' + pick('V0.6 · FLAT HARDWARE ICON', 'V0.6 · 実寸比フラットアイコン') + '</div>' +
+                    '<div style="font-size:25px;font-weight:800;margin-top:6px;">' + pick('True Phone (3a) Ratio', 'Phone (3a) 忠実比率') + '</div>' +
+                    '<div style="font-size:18px;color:var(--sub);margin-top:4px;">' + pick('Outline layer sits cleanly above protruding glossy/matte keys.', '側面実測比でキーを配置し、端末輪郭線を前面に描画。') + '</div>' +
                   '</div>' +
                 '</div>' +
               '</div>' +
-              '<div class="kicker" style="color:var(--sub);">STATUS: SELF-TESTED ON NOTHING PHONE (3A) + 17/17 UNIT TESTS PASSING · NEXT: CLASSROOM USER TEST (ONE TEST)</div>' +
+              '<div class="kicker" style="color:var(--sub);">' + pick('STATUS: SELF-TESTED ON NOTHING PHONE (3A) + 17/17 UNIT TESTS PASSING · NEXT: CLASSROOM USER TEST (ONE TEST)', '現在：NOTHING PHONE (3A) 実機確認 ＋ テスト 17/17 通過 · 次：クラスでの他者テスト（ONE TEST）') + '</div>' +
             '</div>'
           );
         },
@@ -1793,8 +1822,8 @@
       {
         id: 'f08',
         num: '08',
-        title: pair('Scope & One Bigger Possibility', '動く境界 ＆ これからの可能性'),
-        sub: pair('Own your physical AI button.', 'メーカー固定のボタンを、好きな AI へ繋げる開かれた入口へ。'),
+        title: { en: 'Scope & One Bigger Possibility', ja: '動く境界 ＆ これからの可能性' },
+        sub: { en: 'Own your physical AI button.', ja: 'メーカー固定のボタンを、好きな AI へ繋げる開かれた入口へ。' },
         note: {
           en: 'All recording, Bluetooth mic switching, offline Japanese ASR, and intent/Webhook dispatch run locally. In the future, vendor hardware keys can become an open user-owned trigger layer for local LLMs, fieldwork logs, and MCP workflows.',
           ja: '端末ローカルでの実動作範囲と外部AIアプリの境界を明示し、「専用AIボタンの開放」という今後の可能性を提示する最終スライド。'
@@ -1805,14 +1834,14 @@
             '<div class="frame-pad">' +
               '<div class="scope-strip" data-in style="--d:0ms">' +
                 '<div class="scope-box is-work">' +
-                  '<div class="kicker" style="color:var(--green);">WORKING ON-DEVICE (KOTLIN / SHERPA-ONNX)</div>' +
+                  '<div class="kicker" style="color:var(--green);">' + pick('WORKING ON-DEVICE (KOTLIN / SHERPA-ONNX)', '端末ローカルで実動作（KOTLIN / SHERPA-ONNX）') + '</div>' +
                   '<div style="font-size:20px;font-weight:700;color:var(--green-ink);">' +
                     pick('.m4a Capture · 25Hz Hybrid Meter · BT/Built-in Mic Routing · Sinc PCM · ReazonSpeech (JA) · Clipboard · Intent / Webhook',
                          '.m4a録音 · 25Hz波形 · BTマイク切替 · Sincデコード · ReazonSpeech日本語認識 · 自動コピー · AI直送り/Webhook') +
                   '</div>' +
                 '</div>' +
                 '<div class="scope-box is-ext">' +
-                  '<div class="kicker" style="color:var(--blue);">EXTERNAL SCOPE</div>' +
+                  '<div class="kicker" style="color:var(--blue);">' + pick('EXTERNAL SCOPE', '外部アプリ・サーバー側（範囲外）') + '</div>' +
                   '<div style="font-size:20px;font-weight:700;color:var(--blue-ink);">' +
                     pick('Final Send & LLM Reply (Gemini / ChatGPT / Claude) · Webhook Server',
                          '受け取り先AIアプリでの応答生成 · 外部Webhookサーバー処理') +
@@ -1831,22 +1860,22 @@
                   '<circle r="6" fill="#2f7d4a"><animateMotion dur="2.8s" repeatCount="indefinite" path="M 700,205 L 250,340"/></circle>' +
                   '<circle r="6" fill="#e32626"><animateMotion dur="2.2s" repeatCount="indefinite" path="M 700,205 L 1150,340"/></circle>' +
                 '</svg>' +
-                '<div class="orbit-node" style="left:90px;top:46px;" data-in style="--d:100ms">Any AI Agent</div>' +
-                '<div class="orbit-node" style="right:90px;top:46px;" data-in style="--d:140ms">Local LLM / Privacy</div>' +
-                '<div class="orbit-node" style="left:80px;bottom:34px;" data-in style="--d:180ms">Care &amp; Hands-free Fieldwork</div>' +
-                '<div class="orbit-node" style="right:80px;bottom:34px;" data-in style="--d:220ms">Webhook → Calendar / MCP</div>' +
+                '<div class="orbit-node" style="left:90px;top:46px;" data-in style="--d:100ms">' + pick('Any AI Agent', '好きな AI エージェント') + '</div>' +
+                '<div class="orbit-node" style="right:90px;top:46px;" data-in style="--d:140ms">' + pick('Local LLM / Privacy', 'ローカル LLM・プライバシー') + '</div>' +
+                '<div class="orbit-node" style="left:80px;bottom:34px;" data-in style="--d:180ms">' + pick('Care &amp; Hands-free Fieldwork', '介護・現場のハンズフリー記録') + '</div>' +
+                '<div class="orbit-node" style="right:80px;bottom:34px;" data-in style="--d:220ms">' + pick('Webhook → Calendar / MCP', 'Webhook → カレンダー / MCP') + '</div>' +
 
                 '<img class="app-icon-img" data-k="app-icon" src="assets/app-icon.png" width="136" height="136" alt="QuickRec Icon" data-in style="--d:60ms" />' +
-                '<div class="kicker is-red" data-in style="--d:100ms">07 / ONE BIGGER POSSIBILITY</div>' +
+                '<div class="kicker is-red" data-in style="--d:100ms">' + pick('07 / ONE BIGGER POSSIBILITY', '07 / これからの可能性') + '</div>' +
                 '<h2 class="headline" style="font-size:84px;" data-in style="--d:140ms">' + h.main + '</h2>' +
                 '<p class="subline" style="margin-top:0;font-size:26px;" data-in style="--d:180ms">' + h.sub + '</p>' +
               '</div>' +
 
               '<div style="display:flex;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px solid var(--rule);">' +
-                '<div style="font-size:20px;color:var(--sub);">QuickRec v0.6.0 · Open Source Android Prototype</div>' +
+                '<div style="font-size:20px;color:var(--sub);">' + pick('QuickRec v0.6.0 · Open Source Android Prototype', 'QuickRec v0.6.0 · オープンソース Android プロトタイプ') + '</div>' +
                 '<div class="f01-links">' +
-                  '<a class="pill-link" href="' + REPO_URL + '" target="_blank" rel="noopener">GitHub Repo ↗</a>' +
-                  '<a class="pill-link is-red" href="' + APK_URL + '" target="_blank" rel="noopener">Download v0.6.0 APK ↗</a>' +
+                  '<a class="pill-link" href="' + REPO_URL + '" target="_blank" rel="noopener">' + pick('GitHub Repo ↗', 'GitHub リポジトリ ↗') + '</a>' +
+                  '<a class="pill-link is-red" href="' + APK_URL + '" target="_blank" rel="noopener">' + pick('Download v0.6.0 APK ↗', 'v0.6.0 APK をダウンロード ↗') + '</a>' +
                 '</div>' +
               '</div>' +
             '</div>'
@@ -1964,12 +1993,17 @@
     function updateChrome() {
       var spec = FRAMES[curIndex];
       if (!spec) return;
+      document.documentElement.lang = langMode === 'ja' ? 'ja' : 'en';
       hudCurEl.textContent = spec.num;
       hudTotalEl.textContent = String(FRAMES.length).padStart(2, '0');
       btnPrev.disabled = curIndex <= 0;
       btnNext.disabled = curIndex >= FRAMES.length - 1;
       progressBarEl.style.width = (((curIndex + 1) / FRAMES.length) * 100).toFixed(2) + '%';
       progressBarEl.classList.toggle('is-red', Boolean(spec.isWarn));
+      btnNotes.innerHTML = pick('Notes <kbd>N</kbd>', 'メモ <kbd>N</kbd>');
+      btnOverview.innerHTML = pick('Overview <kbd>O</kbd>', '一覧 <kbd>O</kbd>');
+      btnFs.innerHTML = pick('Full <kbd>F</kbd>', '全画面 <kbd>F</kbd>');
+      if (overviewHeadingEl) overviewHeadingEl.textContent = pick('All 8 Slides', '全 8 スライド一覧');
       btnLang.innerHTML = langMode === 'ja'
         ? '<span style="text-decoration:underline">JP</span> / EN'
         : 'JP / <span style="text-decoration:underline">EN</span>';
@@ -1979,10 +2013,10 @@
     function renderDrawer() {
       var spec = FRAMES[curIndex] || FRAMES[0];
       drawerTagEl.textContent = spec.num + ' / ' + String(FRAMES.length).padStart(2, '0');
-      drawerTitleEl.textContent = spec.title.main;
-      drawerBodyEl.innerHTML =
-        '<div class="dn-block"><div class="dn-label">ENGLISH PRESENTATION SCRIPT</div><div>' + spec.note.en + '</div></div>' +
-        '<div class="dn-block"><div class="dn-label">日本語ポイント</div><div>' + spec.note.ja + '</div></div>';
+      drawerTitleEl.textContent = pick(spec.title.en, spec.title.ja);
+      var jaBlock = '<div class="dn-block"><div class="dn-label">日本語ポイント</div><div>' + spec.note.ja + '</div></div>';
+      var enBlock = '<div class="dn-block"><div class="dn-label">ENGLISH PRESENTATION SCRIPT</div><div>' + spec.note.en + '</div></div>';
+      drawerBodyEl.innerHTML = langMode === 'ja' ? (jaBlock + enBlock) : (enBlock + jaBlock);
     }
 
     function renderOverview() {
@@ -1990,8 +2024,8 @@
         return (
           '<button type="button" class="ov-card' + (i === curIndex ? ' is-current' : '') + '" data-jump="' + i + '">' +
             '<div class="ov-num">SLIDE ' + f.num + '</div>' +
-            '<div class="ov-title">' + f.title.main + '</div>' +
-            '<div class="ov-sub">' + f.sub.sub + '</div>' +
+            '<div class="ov-title">' + pick(f.title.en, f.title.ja) + '</div>' +
+            '<div class="ov-sub">' + pick(f.sub.en, f.sub.ja) + '</div>' +
           '</button>'
         );
       }).join('');
