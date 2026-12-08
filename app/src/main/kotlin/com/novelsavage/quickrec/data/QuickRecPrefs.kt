@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 object QuickRecPrefs {
     private const val PREFS_NAME = "quickrec_prefs"
     private const val KEY_POST_ACTION = "post_action"
+    private const val KEY_MIC_PREFERENCE = "mic_preference"
     private const val KEY_WEBHOOK_URL = "webhook_url"
     private const val KEY_WEBHOOK_AUTH_TOKEN = "webhook_auth_token"
     private const val KEY_WEBHOOK_FIELD_NAME = "webhook_field_name"
@@ -51,6 +52,12 @@ object QuickRecPrefs {
         ensureLoaded(context)
         prefs(context).edit().putString(KEY_POST_ACTION, action.id).apply()
         _settings.value = _settings.value.copy(postAction = action)
+    }
+
+    fun saveMicPreference(context: Context, pref: MicPreference) {
+        ensureLoaded(context)
+        prefs(context).edit().putString(KEY_MIC_PREFERENCE, pref.id).apply()
+        _settings.value = _settings.value.copy(micPreference = pref)
     }
 
     fun saveWebhookConfig(
@@ -99,6 +106,7 @@ object QuickRecPrefs {
 
     private fun readFromPrefs(sp: SharedPreferences): QuickRecSettings {
         val postAction = PostRecordAction.fromId(sp.getString(KEY_POST_ACTION, null))
+        val micPref = MicPreference.fromId(sp.getString(KEY_MIC_PREFERENCE, null))
         val url = sp.getString(KEY_WEBHOOK_URL, "") ?: ""
         val token = sp.getString(KEY_WEBHOOK_AUTH_TOKEN, "") ?: ""
         val fieldName = (sp.getString(KEY_WEBHOOK_FIELD_NAME, "file") ?: "file").ifEmpty { "file" }
@@ -114,6 +122,7 @@ object QuickRecPrefs {
         }
         return QuickRecSettings(
             postAction = postAction,
+            micPreference = micPref,
             webhookUrl = url,
             webhookAuthToken = token,
             webhookFieldName = fieldName,

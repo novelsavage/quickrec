@@ -2,23 +2,17 @@ package com.novelsavage.quickrec.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val PaperBackground = Color(0xFFF5F4EF)
-val CardSurface = Color(0xFFFFFFFF)
-val CardMutedSurface = Color(0xFFECEAE2)
-val InkPrimary = Color(0xFF1A1B18)
-val InkSecondary = Color(0xFF6C6D65)
-val OutlineHairline = Color(0xFFDDDAD0)
+val PureBlack = Color(0xFF000000)
+val SheetBlack = Color(0xFF111111)
+val OverlayBlack = Color(0xFF0D0D0D)
+val SurfaceMuted = Color(0xFF1A1A1A)
+val BorderSubtle = Color(0xFF262626)
 
-val RecordRed = Color(0xFFD93829)
-val RecordRedContainer = Color(0xFFFCE8E6)
-val RecordRedOnContainer = Color(0xFF8C1D13)
+val TextPrimary = Color(0xFFFFFFFF)
+val TextSecondary = Color(0xFF9E9E9E)
+val TextDim = Color(0xFF555555)
 
-val SuccessGreen = Color(0xFF2F7D4A)
-val SuccessGreenContainer = Color(0xFFE6F3EB)
-
-val InfoBlue = Color(0xFF2B62A0)
-val InfoBlueContainer = Color(0xFFE9F0F8)
-
-val OverlaySheetSurface = Color(0xFF1B1C19)
-val OverlayTextPrimary = Color(0xFFF7F6F2)
-val OverlayTextSecondary = Color(0xFFB3B2AA)
+val RecordRed = Color(0xFFE32626)
+val RecordRedMuted = Color(0x33E32626)
+val ActiveGreen = Color(0xFF4ADE80)
+val ActiveGreenMuted = Color(0x264ADE80)

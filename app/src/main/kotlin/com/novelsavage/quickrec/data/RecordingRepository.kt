@@ -59,6 +59,7 @@ object RecordingRepository {
         file: File,
         createdAtMillis: Long,
         durationMillis: Long,
+        micName: String = "本体マイク",
     ): RecordingItem {
         val appContext = context.applicationContext
         ensureLoaded(appContext)
@@ -69,6 +70,7 @@ object RecordingRepository {
             filePath = file.absolutePath,
             createdAtMillis = createdAtMillis,
             durationMillis = durationMillis,
+            micName = micName.ifBlank { "本体マイク" },
             mediaStoreUri = mediaUri,
             uploadStatus = UploadStatus.IDLE,
             uploadMessage = null,
@@ -175,6 +177,7 @@ object RecordingRepository {
                             filePath = obj.getString("filePath"),
                             createdAtMillis = obj.getLong("createdAtMillis"),
                             durationMillis = obj.getLong("durationMillis"),
+                            micName = obj.optString("micName").ifEmpty { "本体マイク" },
                             mediaStoreUri = obj.optString("mediaStoreUri").ifEmpty { null },
                             uploadStatus = UploadStatus.fromId(obj.optString("uploadStatus")),
                             uploadMessage = obj.optString("uploadMessage").ifEmpty { null },
@@ -195,6 +198,7 @@ object RecordingRepository {
                     put("filePath", item.filePath)
                     put("createdAtMillis", item.createdAtMillis)
                     put("durationMillis", item.durationMillis)
+                    put("micName", item.micName)
                     put("mediaStoreUri", item.mediaStoreUri ?: "")
                     put("uploadStatus", item.uploadStatus.id)
                     put("uploadMessage", item.uploadMessage ?: "")

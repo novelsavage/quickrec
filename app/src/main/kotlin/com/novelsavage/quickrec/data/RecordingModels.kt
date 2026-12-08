@@ -32,6 +32,30 @@ enum class PostRecordAction(
     }
 }
 
+enum class MicPreference(
+    val id: String,
+    val label: String,
+) {
+    AUTO("auto", "自動"),
+    BUILTIN("builtin", "本体マイク"),
+    BLUETOOTH("bluetooth", "Bluetooth"),
+    EXTERNAL("external", "外部マイク");
+
+    companion object {
+        fun fromId(id: String?): MicPreference {
+            return entries.firstOrNull { it.id == id } ?: AUTO
+        }
+    }
+}
+
+data class AudioInputOption(
+    val deviceId: Int,
+    val name: String,
+    val preference: MicPreference,
+    val deviceType: Int,
+    val isExternal: Boolean,
+)
+
 enum class UploadStatus(val id: String, val label: String) {
     IDLE("idle", "未送信"),
     UPLOADING("uploading", "送信中…"),
@@ -61,6 +85,7 @@ data class KeyBinding(
 
 data class QuickRecSettings(
     val postAction: PostRecordAction = PostRecordAction.SHARE,
+    val micPreference: MicPreference = MicPreference.AUTO,
     val webhookUrl: String = "",
     val webhookAuthToken: String = "",
     val webhookFieldName: String = "file",
@@ -73,6 +98,7 @@ data class RecordingItem(
     val filePath: String,
     val createdAtMillis: Long,
     val durationMillis: Long,
+    val micName: String = "本体マイク",
     val mediaStoreUri: String? = null,
     val uploadStatus: UploadStatus = UploadStatus.IDLE,
     val uploadMessage: String? = null,
@@ -89,6 +115,10 @@ object RecordingFormatters {
         } else {
             String.format(Locale.US, "%02d:%02d", minutes, seconds)
         }
+    }
+
+    fun formatMinutesSeconds(millis: Long): String {
+        return formatDuration(millis)
     }
 
     fun buildRecordingFileName(epochMillis: Long): String {

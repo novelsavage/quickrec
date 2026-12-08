@@ -10,9 +10,14 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
+import android.media.AudioRouting
 import android.media.MediaRecorder
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -46,10 +51,13 @@ class QuickRecForegroundService : Service() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private var mediaRecorder: MediaRecorder? = null
+    private var routingListener: AudioRouting.OnRoutingChangedListener? = null
     private var currentOutputFile: File? = null
     private var recordingStartWallMillis: Long = 0L
     private var recordingStartElapsedMillis: Long = 0L
     private var meterJob: Job? = null
+    private var usedCommunicationRouting: Boolean = false
+    private var currentRecordedMicName: String = "本体マイク"
 
     @Volatile
     private var isStopping: Boolean = false
@@ -78,6 +86,7 @@ class QuickRecForegroundService : Service() {
     override fun onDestroy() {
         meterJob?.cancel()
         releaseRecorderSafely()
+        cleanupAudioRouting()
         if (RecordingState.isRecording.value) {
             RecordingState.setRecording(false)
         }
@@ -86,7 +95,6 @@ class QuickRecForegroundService : Service() {
     }
 
     private fun handleStart() {
-        // startForegroundService 契約違反を防ぐため最初にフォアグラウンド通知を昇格する
         promoteToForeground(
             title = "QuickRec 録音中",
             text = "タップして録音画面を開く・停止する",
@@ -103,10 +111,29 @@ class QuickRecForegroundService : Service() {
         ) == PackageManager.PERMISSION_GRANTED
 
         if (!hasMic) {
-            RecordingState.postBanner("マイク権限が必要です。アプリ画面から許可してください。")
+            RecordingState.postBanner("マイク権限が必要です。設定から許可してください。")
             finishServiceImmediately()
             return
         }
+
+        val settings = QuickRecPrefs.ensureLoaded(this)
+        val audioManager = getSystemService(AudioManager::class.java)
+        val targetDevice = AudioInputMonitor.findAudioDeviceInfo(this, settings.micPreference)
+
+        usedCommunicationRouting = false
+        val useBluetoothRouting = targetDevice != null &&
+            AudioInputMonitor.isBluetoothInputType(targetDevice.type) &&
+            setupBluetoothCommunicationRouting(audioManager)
+
+        val audioSource = if (useBluetoothRouting) {
+            MediaRecorder.AudioSource.VOICE_COMMUNICATION
+        } else {
+            MediaRecorder.AudioSource.MIC
+        }
+
+        val (initialMicName, initialIsExternal) = AudioInputMonitor.describeAudioDevice(targetDevice)
+        currentRecordedMicName = initialMicName
+        RecordingState.setActiveMic(initialMicName, initialIsExternal)
 
         val nowWall = System.currentTimeMillis()
         val outputFile = RecordingRepository.createOutputFile(this, nowWall)
@@ -118,31 +145,53 @@ class QuickRecForegroundService : Service() {
             MediaRecorder()
         }
 
+        val listener = AudioRouting.OnRoutingChangedListener { router ->
+            val routed = router?.routedDevice
+            if (routed != null) {
+                val (name, ext) = AudioInputMonitor.describeAudioDevice(routed)
+                currentRecordedMicName = name
+                RecordingState.setActiveMic(name, ext)
+            }
+        }
+
         val started = runCatching {
-            recorder.setAudioSource(MediaRecorder.AudioSource.MIC)
+            recorder.setAudioSource(audioSource)
             recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
             recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
             recorder.setAudioSamplingRate(44_100)
             recorder.setAudioEncodingBitRate(128_000)
             recorder.setAudioChannels(1)
+            if (!useBluetoothRouting && targetDevice != null) {
+                recorder.setPreferredDevice(targetDevice)
+            }
             recorder.setOutputFile(outputFile.absolutePath)
             recorder.prepare()
+            recorder.addOnRoutingChangedListener(listener, Handler(Looper.getMainLooper()))
             recorder.start()
         }
 
         if (started.isFailure) {
+            runCatching { recorder.removeOnRoutingChangedListener(listener) }
             runCatching { recorder.release() }
             runCatching { outputFile.delete() }
+            cleanupAudioRouting()
             RecordingState.postBanner("マイクの起動に失敗しました: ${started.exceptionOrNull()?.message ?: "不明なエラー"}")
             finishServiceImmediately()
             return
         }
 
         mediaRecorder = recorder
+        routingListener = listener
         currentOutputFile = outputFile
         recordingStartWallMillis = nowWall
         recordingStartElapsedMillis = SystemClock.elapsedRealtime()
         isStopping = false
+
+        runCatching { recorder.routedDevice }.getOrNull()?.let { routed ->
+            val (name, ext) = AudioInputMonitor.describeAudioDevice(routed)
+            currentRecordedMicName = name
+            RecordingState.setActiveMic(name, ext)
+        }
 
         RecordingState.clearShareRequest()
         RecordingState.setRecording(true)
@@ -160,9 +209,51 @@ class QuickRecForegroundService : Service() {
         }
     }
 
+    private fun setupBluetoothCommunicationRouting(audioManager: AudioManager?): Boolean {
+        if (audioManager == null) return false
+        return runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val commDevice = audioManager.availableCommunicationDevices
+                    .firstOrNull { AudioInputMonitor.isBluetoothInputType(it.type) }
+                    ?: return@runCatching false
+                audioManager.mode = AudioManager.MODE_IN_COMMUNICATION
+                val ok = audioManager.setCommunicationDevice(commDevice)
+                if (!ok) {
+                    audioManager.mode = AudioManager.MODE_NORMAL
+                    return@runCatching false
+                }
+                usedCommunicationRouting = true
+                true
+            } else {
+                audioManager.mode = AudioManager.MODE_IN_COMMUNICATION
+                @Suppress("DEPRECATION")
+                audioManager.startBluetoothSco()
+                usedCommunicationRouting = true
+                true
+            }
+        }.getOrElse {
+            cleanupAudioRouting()
+            false
+        }
+    }
+
+    private fun cleanupAudioRouting() {
+        if (!usedCommunicationRouting) return
+        val audioManager = getSystemService(AudioManager::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            runCatching { audioManager?.clearCommunicationDevice() }
+        } else {
+            @Suppress("DEPRECATION")
+            runCatching { audioManager?.stopBluetoothSco() }
+        }
+        runCatching { audioManager?.mode = AudioManager.MODE_NORMAL }
+        usedCommunicationRouting = false
+    }
+
     private fun handleStop(cancel: Boolean) {
         if (!RecordingState.isRecording.value || isStopping) {
             if (!RecordingState.isRecording.value) {
+                cleanupAudioRouting()
                 finishServiceImmediately()
             }
             return
@@ -175,11 +266,13 @@ class QuickRecForegroundService : Service() {
         val durationMillis = (SystemClock.elapsedRealtime() - recordingStartElapsedMillis).coerceAtLeast(0L)
         val file = currentOutputFile
         val startWall = recordingStartWallMillis
+        val micUsed = currentRecordedMicName
 
         val stoppedCleanly = runCatching {
             mediaRecorder?.stop()
         }.isSuccess
         releaseRecorderSafely()
+        cleanupAudioRouting()
         currentOutputFile = null
         RecordingState.setRecording(false)
 
@@ -206,18 +299,19 @@ class QuickRecForegroundService : Service() {
             file = file,
             createdAtMillis = startWall,
             durationMillis = durationMillis,
+            micName = micUsed,
         )
 
         val settings = QuickRecPrefs.getSettings(this)
         when (settings.postAction) {
             PostRecordAction.SHARE -> {
                 RecordingState.requestShare(item.filePath)
-                RecordingState.postBanner("録音完了（${RecordingFormatters.formatDuration(durationMillis)}）— 共有シートへ渡せます")
+                RecordingState.postBanner("録音完了（${RecordingFormatters.formatDuration(durationMillis)} · $micUsed）")
                 finishServiceImmediately()
             }
 
             PostRecordAction.SAVE_ONLY -> {
-                RecordingState.postBanner("端末に保存しました（${RecordingFormatters.formatDuration(durationMillis)}）")
+                RecordingState.postBanner("保存しました（${RecordingFormatters.formatDuration(durationMillis)} · $micUsed）")
                 finishServiceImmediately()
             }
 
@@ -229,7 +323,7 @@ class QuickRecForegroundService : Service() {
                         status = UploadStatus.ERROR,
                         message = "Webhook URLが未設定です",
                     )
-                    RecordingState.postBanner("保存しました（Webhook URL未設定のため送信スキップ）")
+                    RecordingState.postBanner("保存しました（Webhook URL未設定）")
                     finishServiceImmediately()
                     return
                 }
@@ -257,7 +351,7 @@ class QuickRecForegroundService : Service() {
                                 status = UploadStatus.SUCCESS,
                                 message = result.message,
                             )
-                            RecordingState.postBanner("Webhookへ送信しました（${result.message}）")
+                            RecordingState.postBanner("Webhook送信完了（${result.message}）")
                         }
 
                         is WebhookResult.Failure -> {
@@ -277,6 +371,11 @@ class QuickRecForegroundService : Service() {
     }
 
     private fun releaseRecorderSafely() {
+        val listener = routingListener
+        if (listener != null) {
+            runCatching { mediaRecorder?.removeOnRoutingChangedListener(listener) }
+        }
+        routingListener = null
         runCatching { mediaRecorder?.reset() }
         runCatching { mediaRecorder?.release() }
         mediaRecorder = null
@@ -352,7 +451,7 @@ class QuickRecForegroundService : Service() {
                 cancelIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
-            builder.addAction(0, "完了して渡す", stopPi)
+            builder.addAction(0, "完了", stopPi)
             builder.addAction(0, "キャンセル", cancelPi)
         }
 

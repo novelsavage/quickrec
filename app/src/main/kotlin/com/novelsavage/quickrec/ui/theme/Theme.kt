@@ -1,33 +1,29 @@
 package com.novelsavage.quickrec.ui.theme
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 
-private val QuickRecLightScheme = lightColorScheme(
-    primary = InkPrimary,
-    onPrimary = PaperBackground,
-    primaryContainer = CardMutedSurface,
-    onPrimaryContainer = InkPrimary,
-    secondary = InfoBlue,
-    onSecondary = CardSurface,
-    secondaryContainer = InfoBlueContainer,
-    onSecondaryContainer = InfoBlue,
-    tertiary = RecordRed,
-    onTertiary = CardSurface,
-    tertiaryContainer = RecordRedContainer,
-    onTertiaryContainer = RecordRedOnContainer,
-    background = PaperBackground,
-    onBackground = InkPrimary,
-    surface = CardSurface,
-    onSurface = InkPrimary,
-    surfaceVariant = CardMutedSurface,
-    onSurfaceVariant = InkSecondary,
-    outline = OutlineHairline,
+private val QuickRecDarkScheme = darkColorScheme(
+    primary = TextPrimary,
+    onPrimary = PureBlack,
+    primaryContainer = SurfaceMuted,
+    onPrimaryContainer = TextPrimary,
+    secondary = RecordRed,
+    onSecondary = TextPrimary,
+    tertiary = ActiveGreen,
+    onTertiary = PureBlack,
+    background = PureBlack,
+    onBackground = TextPrimary,
+    surface = SheetBlack,
+    onSurface = TextPrimary,
+    surfaceVariant = SurfaceMuted,
+    onSurfaceVariant = TextSecondary,
+    outline = BorderSubtle,
     error = RecordRed,
-    onError = CardSurface,
-    errorContainer = RecordRedContainer,
-    onErrorContainer = RecordRedOnContainer,
+    onError = TextPrimary,
+    errorContainer = RecordRedMuted,
+    onErrorContainer = TextPrimary,
 )
 
 @Composable
@@ -35,7 +31,7 @@ fun QuickRecTheme(
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(
-        colorScheme = QuickRecLightScheme,
+        colorScheme = QuickRecDarkScheme,
         typography = Typography,
         content = content,
     )

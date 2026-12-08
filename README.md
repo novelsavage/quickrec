@@ -14,33 +14,38 @@
 
 ---
 
-## QuickRec でできること（実装済み v0.1.0）
+## QuickRec v0.2.0 でできること
 
-- **1. 電源ボタン長押しから即録音（全 Android 対応・ADB 不要）**
+- **1. Nothing 風ミニマル UI（設定・履歴を隠した 1 画面）**
+  - ピュアブラック背景に **5×7 ドットマトリクス時計・極細水平ライン波形・赤い録音ボタン・使用中マイク 1 行** だけを配置。
+  - 履歴一覧は左上 `＝` のボトムシート、各種設定・渡し先（共有 / Webhook / 保存）は右上 `⚙` のボトムシートへ収納しました。
+  - 物理ボタン起動時のオーバーレイも同デザインのコンパクトな黒シートに統一しています。
+- **2. 使用中マイクの実測表示＆ 1 タップ切替（Bluetooth / 本体）**
+  - Bluetooth イヤホンや USB マイクの接続を監視し、接続時は最下部に **`本体マイク`** / **接続中デバイス名** を表示して 1 タップで切り替えられます。
+  - 録音中は `MediaRecorder.getRoutedDevice()` と `OnRoutingChangedListener` で **実際に OS が使っているマイク名** をリアルタイム表示します（Bluetooth 接続時は `AudioManager.setCommunicationDevice()` で SCO/BLE マイクへルーティングし、停止時に必ず復元）。
+- **3. 電源ボタン長押しから即録音（全 Android 対応・ADB 不要）**
   - デフォルトのデジタルアシスタント（`ACTION_ASSIST` / `VoiceInteractionService`）として登録でき、どの画面からでも電源ボタン長押しですぐ録音オーバーレイが起動します。
-- **2. Nothing Phone (3a) の Essential Key 割り当て（内蔵キー学習）**
-  - ユーザー補助サービス（`AccessibilityService`）を内蔵しており、アプリ内の「物理キーを登録」からボタンを押して学習するだけで、Essential Key 押しで録音開始／再押しで停止ができます（Nothing OS 純正の割り込み停止には下記 ADB コマンドを使用）。
-- **3. 録音してすぐ任意の AI エージェントへ渡す（3つの出力モード）**
-  - **共有シート（初期設定）**：録音停止直後に Android 共有シート（`ACTION_SEND`, `audio/mp4`）を開き、ChatGPT / Gemini / Claude / Slack / Obsidian / Google Drive 等へ1タップで音声を渡せます。
-  - **Webhook 自動送信**：設定した URL へ `multipart/form-data`（`file`, `recorded_at`, `duration_ms`, `source`）で停止と同時に自動 POST します（任意 `Authorization` ヘッダ対応）。
-  - **ローカル保存＋履歴再生**：`.m4a` ファイルをアプリ内と端末の `Recordings/QuickRec/` へ保存し、履歴から再生・共有・Webhook 再送・削除できます。
-- **4. クイック設定パネルタイル**
-  - Android 通知パネルのクイック設定タイル（「即録音」）からも1タップ起動できます。
+- **4. Nothing Phone (3a) の Essential Key 割り当て（内蔵キー学習）**
+  - ユーザー補助サービス（`AccessibilityService`）を内蔵しており、`⚙ 設定` の「物理キーを登録」からボタンを押して学習するだけで、Essential Key 押しで録音開始／再押しで停止ができます。
+- **5. 録音してすぐ任意の AI エージェントへ渡す**
+  - **共有シート（初期設定）**：停止直後に Android 共有シート（`ACTION_SEND`, `audio/mp4`）を開き、ChatGPT / Gemini / Claude / Slack / Obsidian / Google Drive 等へ1タップで `.m4a` を渡せます。
+  - **Webhook 自動送信**：設定した URL へ `multipart/form-data`（`file`, `recorded_at`, `duration_ms`, `source`）で自動 POST します（任意 `Authorization` ヘッダ対応）。
+  - **ローカル保存＋履歴再生**：`.m4a` ファイルをアプリ内と端末の `Recordings/QuickRec/` へ保存し、履歴シートから使用マイク名つきで再生・共有・Webhook 再送・削除できます。
 
 ---
 
 ## インストールとセットアップ
 
 ### APK のダウンロード・インストール
-- [Releases (v0.1.0)](https://github.com/novelsavage/quickrec/releases) から `QuickRec-v0.1.0-debug.apk` をダウンロードして Android 端末にインストールするか、PC から以下でインストールします：
+- [Releases (v0.2.0)](https://github.com/novelsavage/quickrec/releases) から `QuickRec-v0.2.0-debug.apk` をダウンロードして Android 端末にインストールするか、PC から以下でインストールします：
   ```bash
   adb install -r app/build/outputs/apk/debug/app-debug.apk
   ```
 
 ### セットアップ手順
-1. アプリを開き、**マイク権限**（および Android 13+ の**通知権限**）を許可します。
+1. アプリを開き、右上の **`⚙ 設定`** から **マイク権限**（および通知・Bluetooth 接続権限）を許可します。
 2. **電源ボタン長押しで使う場合**：
-   - アプリ内の「アシスタントに指定」からデフォルトのデジタルアシスタントに `QuickRec` を選びます（機種によっては 端末設定 → システム → ジェスチャー → 電源ボタン長押し を「デジタルアシスタント」へ）。
+   - `⚙ 設定` 内の「アシスタントに指定」からデフォルトのデジタルアシスタントに `QuickRec` を選びます（機種によっては 端末設定 → システム → ジェスチャー → 電源ボタン長押し を「デジタルアシスタント」へ）。
 3. **Nothing Phone (3a) の Essential Key で使う場合**：
    - USB / ワイヤレスデバッグで Nothing 純正パッケージを一時無効化します：
      ```bash
@@ -52,24 +57,16 @@
      adb shell pm enable com.nothing.ntessentialspace
      adb shell pm enable com.nothing.ntessentialrecorder
      ```
-   - 端末の「設定 → ユーザー補助」で **QuickRec 物理キー起動** を ON にし、アプリ内の「物理キーを登録」を押してから Essential Key を1回押して登録します。
+   - 端末の「設定 → ユーザー補助」で **QuickRec 物理キー起動** を ON にし、`⚙ 設定` の「物理キーを登録」を押してから Essential Key を1回押して登録します。
 
 ---
 
 ## 実際に動く部分と外部依存の境界
 
 - **単体で実動する部分（APK 内実装済み）**：
-  - 端末マイクによる `.m4a`（AAC 44.1kHz / 128kbps）録音、開始・停止バイブ通知、アプリ内履歴管理と再生、MediaStore 書き出し、Android 共有シート送出、Webhook `multipart/form-data` POST、電源長押しアシスタント起動、ユーザー補助キー学習・検知、クイック設定タイル。
-- **外部依存・スコープ外**：
-  - 音声の文字起こしやタスク登録・打刻ロジック自体は、共有先の AI アプリや受け手側 Webhook エンドポイントに委ねています（QuickRec は「物理ボタン → 音声渡し」の入口に徹しています）。
-
----
-
-## 今後の予定（12/8 授業までに実施）
-
-- **One test**：自分以外の1名に Nothing Phone (3a) 実機を触ってもらい、録音開始のわかりやすさ・停止やキャンセルの迷い・渡しやすさを観察する。
-- **One improvement**：テストで見つかった一番の引っかかりを1箇所修正して APK を更新する。
-- **One bigger possibility**：メーカーごとに囲い込まれつつあるスマホの物理 AI ボタンを、ユーザーが自分の好きな AI エージェントへ自由に繋げるオープンな入力層へ広げる。
+  - 端末マイクおよび Bluetooth/USB マイクによる `.m4a`（AAC 44.1kHz / 128kbps）録音、開始・停止バイブ通知、入力マイク監視と実測ルーティング表示、履歴シート管理と再生、MediaStore 書き出し、Android 共有シート送出、Webhook `multipart/form-data` POST、電源長押しアシスタント起動、ユーザー補助キー学習・検知、クイック設定タイル。
+- **外部依存・今後の拡張**：
+  - 音声の文字起こしやタスク登録・打刻ロジック自体は、共有先の AI アプリや受け手側 Webhook エンドポイントに委ねています（将来的な拡張案：端末内オフライン日本語音声認識エンジンとの連携）。
 
 ---
 

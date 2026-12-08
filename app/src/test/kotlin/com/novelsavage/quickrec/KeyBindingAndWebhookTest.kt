@@ -1,7 +1,11 @@
 package com.novelsavage.quickrec
 
+import android.media.AudioDeviceInfo
+import com.novelsavage.quickrec.data.AudioInputOption
 import com.novelsavage.quickrec.data.KeyBinding
+import com.novelsavage.quickrec.data.MicPreference
 import com.novelsavage.quickrec.data.RecordingFormatters
+import com.novelsavage.quickrec.recording.AudioInputMonitor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -33,11 +37,11 @@ class KeyBindingAndWebhookTest {
     }
 
     @Test
-    fun `formatDuration formats mm_ss and hh_mm_ss`() {
+    fun `formatDuration and formatMinutesSeconds format properly`() {
         assertEquals("00:00", RecordingFormatters.formatDuration(0L))
         assertEquals("00:05", RecordingFormatters.formatDuration(5_400L))
-        assertEquals("01:05", RecordingFormatters.formatDuration(65_000L))
-        assertEquals("1:01:01", RecordingFormatters.formatDuration(3_661_000L))
+        assertEquals("01:05", RecordingFormatters.formatMinutesSeconds(65_000L))
+        assertEquals("1:01:01", RecordingFormatters.formatMinutesSeconds(3_661_000L))
     }
 
     @Test
@@ -63,5 +67,29 @@ class KeyBindingAndWebhookTest {
             "Token custom-abc",
             RecordingFormatters.buildAuthorizationHeader("Token custom-abc"),
         )
+    }
+
+    @Test
+    fun `MicPreference fromId falls back to AUTO`() {
+        assertEquals(MicPreference.AUTO, MicPreference.fromId(null))
+        assertEquals(MicPreference.AUTO, MicPreference.fromId("unknown"))
+        assertEquals(MicPreference.BUILTIN, MicPreference.fromId("builtin"))
+        assertEquals(MicPreference.BLUETOOTH, MicPreference.fromId("bluetooth"))
+        assertEquals(MicPreference.EXTERNAL, MicPreference.fromId("external"))
+    }
+
+    @Test
+    fun `resolveDisplayOption prioritizes external then bluetooth then builtin in AUTO`() {
+        val builtin = AudioInputOption(1, "本体マイク", MicPreference.BUILTIN, AudioDeviceInfo.TYPE_BUILTIN_MIC, false)
+        val bt = AudioInputOption(2, "Nothing Ear (a)", MicPreference.BLUETOOTH, AudioDeviceInfo.TYPE_BLUETOOTH_SCO, true)
+        val usb = AudioInputOption(3, "USB Mic", MicPreference.EXTERNAL, AudioDeviceInfo.TYPE_USB_DEVICE, true)
+
+        assertEquals(usb, AudioInputMonitor.resolveDisplayOption(listOf(builtin, bt, usb), MicPreference.AUTO))
+        assertEquals(bt, AudioInputMonitor.resolveDisplayOption(listOf(builtin, bt), MicPreference.AUTO))
+        assertEquals(builtin, AudioInputMonitor.resolveDisplayOption(listOf(builtin), MicPreference.AUTO))
+
+        assertEquals(builtin, AudioInputMonitor.resolveDisplayOption(listOf(builtin, bt), MicPreference.BUILTIN))
+        assertEquals(bt, AudioInputMonitor.resolveDisplayOption(listOf(builtin, bt), MicPreference.BLUETOOTH))
+        assertEquals(builtin, AudioInputMonitor.resolveDisplayOption(listOf(builtin), MicPreference.BLUETOOTH))
     }
 }

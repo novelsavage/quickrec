@@ -7,12 +7,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -36,6 +31,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -44,11 +40,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -56,18 +50,20 @@ import androidx.core.content.ContextCompat
 import com.novelsavage.quickrec.data.QuickRecPrefs
 import com.novelsavage.quickrec.data.RecordingFormatters
 import com.novelsavage.quickrec.data.RecordingRepository
+import com.novelsavage.quickrec.recording.AudioInputMonitor
 import com.novelsavage.quickrec.recording.QuickRecForegroundService
 import com.novelsavage.quickrec.recording.RecordingState
 import com.novelsavage.quickrec.share.ShareHelper
-import com.novelsavage.quickrec.ui.theme.OverlaySheetSurface
-import com.novelsavage.quickrec.ui.theme.OverlayTextPrimary
-import com.novelsavage.quickrec.ui.theme.OverlayTextSecondary
+import com.novelsavage.quickrec.ui.components.DotMatrixClock
+import com.novelsavage.quickrec.ui.components.ThinHorizontalWaveform
+import com.novelsavage.quickrec.ui.theme.ActiveGreen
+import com.novelsavage.quickrec.ui.theme.OverlayBlack
 import com.novelsavage.quickrec.ui.theme.QuickRecTheme
 import com.novelsavage.quickrec.ui.theme.RecordRed
-import com.novelsavage.quickrec.ui.theme.SuccessGreen
+import com.novelsavage.quickrec.ui.theme.TextPrimary
+import com.novelsavage.quickrec.ui.theme.TextSecondary
 import kotlinx.coroutines.delay
 import java.io.File
-import kotlin.math.abs
 
 class AssistRecordActivity : ComponentActivity() {
 
@@ -156,12 +152,22 @@ private fun AssistOverlayContent(
     onDismissOverlay: () -> Unit,
     onOpenShare: (String) -> Unit,
 ) {
+    val context = LocalContext.current
     val isRecording by RecordingState.isRecording.collectAsState()
     val elapsedMillis by RecordingState.elapsedMillis.collectAsState()
-    val amplitude by RecordingState.amplitude.collectAsState()
+    val amplitudeHistory by RecordingState.amplitudeHistory.collectAsState()
+    val activeMicName by RecordingState.activeMicName.collectAsState()
+    val activeMicIsExternal by RecordingState.activeMicIsExternal.collectAsState()
     val pendingShare by RecordingState.pendingShareFilePath.collectAsState()
-    val statusBanner by RecordingState.statusBanner.collectAsState()
+    val availableInputs by AudioInputMonitor.availableInputs.collectAsState()
     val settings by QuickRecPrefs.settings.collectAsState()
+
+    DisposableEffect(Unit) {
+        AudioInputMonitor.start(context)
+        onDispose {
+            AudioInputMonitor.stop(context)
+        }
+    }
 
     var sawRecording by remember { mutableStateOf(isRecording) }
     LaunchedEffect(isRecording) {
@@ -184,21 +190,9 @@ private fun AssistOverlayContent(
         }
     }
 
-    val pulse = rememberInfiniteTransition(label = "rec_dot")
-    val dotAlpha by pulse.animateFloat(
-        initialValue = 1f,
-        targetValue = 0.25f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 650),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "rec_dot_alpha",
-    )
-
-    val dotColor by animateColorAsState(
-        targetValue = if (isRecording) RecordRed else SuccessGreen,
-        label = "status_dot",
-    )
+    val resolvedMic = AudioInputMonitor.resolveDisplayOption(availableInputs, settings.micPreference)
+    val displayMicName = if (isRecording) activeMicName else resolvedMic.name
+    val displayMicExternal = if (isRecording) activeMicIsExternal else resolvedMic.isExternal
 
     Box(
         modifier = Modifier
@@ -216,68 +210,36 @@ private fun AssistOverlayContent(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 12.dp, vertical = 12.dp)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                     onClick = {},
                 ),
-            shape = RoundedCornerShape(28.dp),
-            color = OverlaySheetSurface,
-            tonalElevation = 8.dp,
-            shadowElevation = 16.dp,
+            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+            color = OverlayBlack,
+            border = BorderStroke(1.dp, Color(0x2EFFFFFF)),
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 22.dp),
+                    .navigationBarsPadding()
+                    .padding(horizontal = 24.dp, vertical = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(10.dp)
-                                .alpha(if (isRecording) dotAlpha else 1f)
-                                .clip(CircleShape)
-                                .background(dotColor),
-                        )
-                        Text(
-                            text = when {
-                                needsMicPermission -> "マイク権限が必要です"
-                                isRecording -> "QuickRec 録音中"
-                                else -> "録音完了"
-                            },
-                            color = OverlayTextPrimary,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-
-                    Text(
-                        text = settings.postAction.label,
-                        color = OverlayTextSecondary,
-                        fontSize = 12.sp,
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(18.dp))
-
                 if (needsMicPermission) {
                     Text(
-                        text = "ボタンを押した瞬間に録音するため、マイクの使用を許可してください。",
-                        color = OverlayTextSecondary,
-                        fontSize = 14.sp,
+                        text = "マイクの許可が必要です",
+                        color = TextPrimary,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
                     )
-                    Spacer(modifier = Modifier.height(18.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = "物理ボタンを押して即録音するため、マイクを許可してください。",
+                        color = TextSecondary,
+                        fontSize = 12.sp,
+                    )
+                    Spacer(modifier = Modifier.height(20.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -285,92 +247,78 @@ private fun AssistOverlayContent(
                         OutlinedButton(
                             onClick = onDismissOverlay,
                             modifier = Modifier.weight(1f),
-                            border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
-                                brush = SolidColor(Color(0xFF44453E)),
-                            ),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = OverlayTextPrimary),
+                            border = BorderStroke(1.dp, Color(0x40FFFFFF)),
                         ) {
-                            Text("閉じる")
+                            Text("閉じる", color = TextPrimary)
                         }
                         Button(
                             onClick = onRequestPermission,
                             modifier = Modifier.weight(1.4f),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = RecordRed,
-                                contentColor = Color.White,
+                                contentColor = TextPrimary,
                             ),
                         ) {
                             Text("マイクを許可")
                         }
                     }
                 } else {
-                    Text(
-                        text = RecordingFormatters.formatDuration(elapsedMillis),
-                        color = OverlayTextPrimary,
-                        fontSize = 44.sp,
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold,
+                    DotMatrixClock(
+                        text = RecordingFormatters.formatMinutesSeconds(elapsedMillis),
+                        isActive = isRecording,
+                        modifier = Modifier
+                            .width(196.dp)
+                            .height(44.dp),
                     )
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(20.dp))
 
-                    AudioLevelBars(
-                        amplitude = amplitude,
+                    ThinHorizontalWaveform(
+                        samples = amplitudeHistory,
                         isRecording = isRecording,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(34.dp),
                     )
 
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Text(
-                        text = if (isRecording) {
-                            settings.postAction.overlayHint
-                        } else {
-                            statusBanner ?: "処理しています…"
-                        },
-                        color = OverlayTextSecondary,
-                        fontSize = 13.sp,
-                    )
-
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(22.dp))
 
                     if (isRecording) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            OutlinedButton(
+                            Surface(
                                 onClick = onCancelRecording,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(52.dp),
-                                shape = RoundedCornerShape(16.dp),
-                                border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
-                                    brush = SolidColor(Color(0xFF474842)),
-                                ),
-                                colors = ButtonDefaults.outlinedButtonColors(
-                                    contentColor = OverlayTextPrimary,
-                                ),
+                                shape = CircleShape,
+                                color = Color.Transparent,
+                                border = BorderStroke(1.dp, Color(0x40FFFFFF)),
+                                modifier = Modifier.size(48.dp),
                             ) {
-                                Text("キャンセル", fontSize = 14.sp)
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(
+                                        text = "✕",
+                                        color = Color(0xCCFFFFFF),
+                                        fontSize = 15.sp,
+                                    )
+                                }
                             }
 
                             Button(
                                 onClick = onFinishRecording,
                                 modifier = Modifier
-                                    .weight(1.7f)
-                                    .height(52.dp),
-                                shape = RoundedCornerShape(16.dp),
+                                    .weight(1f)
+                                    .height(48.dp),
+                                shape = RoundedCornerShape(999.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = RecordRed,
-                                    contentColor = Color.White,
+                                    contentColor = TextPrimary,
                                 ),
                             ) {
                                 Text(
-                                    text = "完了して渡す",
-                                    fontSize = 16.sp,
+                                    text = "完了",
+                                    fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold,
                                 )
                             }
@@ -380,47 +328,39 @@ private fun AssistOverlayContent(
                             onClick = onDismissOverlay,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(48.dp),
-                            shape = RoundedCornerShape(14.dp),
+                                .height(46.dp),
+                            shape = RoundedCornerShape(999.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF2D2E29),
-                                contentColor = OverlayTextPrimary,
+                                containerColor = Color(0xFF1F1F1F),
+                                contentColor = TextPrimary,
                             ),
                         ) {
-                            Text("閉じる")
+                            Text("閉じる", fontSize = 13.sp)
                         }
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        if (displayMicExternal) {
+                            Box(
+                                modifier = Modifier
+                                    .size(6.dp)
+                                    .clip(CircleShape)
+                                    .background(ActiveGreen),
+                            )
+                        }
+                        Text(
+                            text = displayMicName,
+                            fontSize = 12.sp,
+                            color = if (displayMicExternal) TextPrimary else TextSecondary,
+                        )
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun AudioLevelBars(
-    amplitude: Float,
-    isRecording: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val barCount = 21
-    val center = barCount / 2
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        for (i in 0 until barCount) {
-            val distance = abs(i - center).toFloat() / center.toFloat()
-            val envelope = 1f - (distance * 0.65f)
-            val baseHeight = 0.16f + (if (isRecording) amplitude * envelope * 0.84f else 0f)
-            val barColor = if (isRecording && baseHeight > 0.28f) RecordRed else Color(0xFF494A43)
-            Box(
-                modifier = Modifier
-                    .width(5.dp)
-                    .height((32.dp * baseHeight.coerceIn(0.14f, 1f)))
-                    .clip(RoundedCornerShape(3.dp))
-                    .background(barColor),
-            )
         }
     }
 }

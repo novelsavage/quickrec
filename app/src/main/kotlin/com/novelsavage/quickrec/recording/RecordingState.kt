@@ -6,6 +6,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 object RecordingState {
+    private const val WAVE_BAR_COUNT = 25
+    private val FLAT_WAVE = List(WAVE_BAR_COUNT) { 0.05f }
+
     private val _isRecording = MutableStateFlow(false)
     val isRecording: StateFlow<Boolean> = _isRecording.asStateFlow()
 
@@ -14,6 +17,15 @@ object RecordingState {
 
     private val _amplitude = MutableStateFlow(0f)
     val amplitude: StateFlow<Float> = _amplitude.asStateFlow()
+
+    private val _amplitudeHistory = MutableStateFlow(FLAT_WAVE)
+    val amplitudeHistory: StateFlow<List<Float>> = _amplitudeHistory.asStateFlow()
+
+    private val _activeMicName = MutableStateFlow("本体マイク")
+    val activeMicName: StateFlow<String> = _activeMicName.asStateFlow()
+
+    private val _activeMicIsExternal = MutableStateFlow(false)
+    val activeMicIsExternal: StateFlow<Boolean> = _activeMicIsExternal.asStateFlow()
 
     private val _isLearningKey = MutableStateFlow(false)
     val isLearningKey: StateFlow<Boolean> = _isLearningKey.asStateFlow()
@@ -34,15 +46,24 @@ object RecordingState {
         _isRecording.value = recording
         if (!recording) {
             _amplitude.value = 0f
+            _amplitudeHistory.value = FLAT_WAVE
         } else {
             _elapsedMillis.value = 0L
             _amplitude.value = 0f
+            _amplitudeHistory.value = FLAT_WAVE
         }
     }
 
     fun updateMeter(elapsedMillis: Long, amplitude: Float) {
+        val clamped = amplitude.coerceIn(0f, 1f)
         _elapsedMillis.value = elapsedMillis
-        _amplitude.value = amplitude.coerceIn(0f, 1f)
+        _amplitude.value = clamped
+        _amplitudeHistory.value = _amplitudeHistory.value.drop(1) + clamped
+    }
+
+    fun setActiveMic(name: String, isExternal: Boolean) {
+        _activeMicName.value = name.ifBlank { "本体マイク" }
+        _activeMicIsExternal.value = isExternal
     }
 
     fun startKeyLearning() {
