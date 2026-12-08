@@ -115,4 +115,62 @@ class KeyBindingAndWebhookTest {
         }
         assertTrue("Post-speech silence should settle near zero, got $postSilence", postSilence < 0.08f)
     }
+
+    @Test
+    fun `RelativeAmplitudeMeter holds smoothly across single zero dropout frames`() {
+        val meter = RelativeAmplitudeMeter()
+        repeat(10) { meter.process(40) }
+        var speech = 0f
+        repeat(4) {
+            speech = meter.process(1500)
+        }
+        assertTrue("Expected elevated speech level before zero frame, got $speech", speech > 0.6f)
+
+        val afterZero = meter.process(0)
+        assertTrue("Single 0 dropout should not collapse level to zero, got $afterZero", afterZero > speech * 0.7f)
+    }
+
+    @Test
+    fun `RelativeAmplitudeMeter resists sudden startup click or single impulse`() {
+        val meter = RelativeAmplitudeMeter()
+        repeat(6) { meter.process(40) }
+        meter.process(25_000)
+
+        var speechAfterImpulse = 0f
+        repeat(5) {
+            speechAfterImpulse = maxOf(speechAfterImpulse, meter.process(1000))
+        }
+        assertTrue(
+            "Normal speech after impulse should remain > 0.5, got $speechAfterImpulse",
+            speechAfterImpulse > 0.5f,
+        )
+    }
+
+    @Test
+    fun `RelativeAmplitudeMeter responds strongly to quiet whisper`() {
+        val meter = RelativeAmplitudeMeter()
+        repeat(10) { meter.process(40) }
+
+        var whisperPeak = 0f
+        repeat(6) {
+            whisperPeak = maxOf(whisperPeak, meter.process(200))
+        }
+        assertTrue("Quiet whisper (200) should trigger > 0.45, got $whisperPeak", whisperPeak > 0.45f)
+    }
+
+    @Test
+    fun `RelativeAmplitudeMeter adapts to elevated ambient noise floor`() {
+        val meter = RelativeAmplitudeMeter()
+        var noisySilence = 0f
+        repeat(20) {
+            noisySilence = meter.process(250)
+        }
+        assertTrue("Elevated steady noise floor should settle < 0.10, got $noisySilence", noisySilence < 0.10f)
+
+        var speechAboveNoise = 0f
+        repeat(6) {
+            speechAboveNoise = maxOf(speechAboveNoise, meter.process(1500))
+        }
+        assertTrue("Speech above noisy floor should exceed 0.55, got $speechAboveNoise", speechAboveNoise > 0.55f)
+    }
 }

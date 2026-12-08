@@ -429,7 +429,7 @@ private fun QuickRecHomeScreen(refreshTick: Int) {
                     isRecording = isRecording,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(40.dp),
+                        .height(56.dp),
                 )
 
                 Spacer(modifier = Modifier.height(36.dp))

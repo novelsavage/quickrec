@@ -2,6 +2,8 @@ package com.novelsavage.quickrec.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
@@ -43,7 +45,6 @@ import com.novelsavage.quickrec.ui.theme.ActiveGreen
 import com.novelsavage.quickrec.ui.theme.RecordRed
 import com.novelsavage.quickrec.ui.theme.TextPrimary
 import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
@@ -117,9 +118,14 @@ fun ThinHorizontalWaveform(
     isRecording: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val targetLive = if (isRecording) (samples.lastOrNull() ?: 0f).coerceIn(0f, 1f) else 0f
+    val liveLevel by animateFloatAsState(
+        targetValue = targetLive,
+        animationSpec = tween(durationMillis = 48),
+        label = "waveform_live_level",
+    )
+
     Canvas(modifier = modifier) {
-        val bars = 25
-        val mid = bars / 2
         val midX = size.width / 2f
         val midY = size.height / 2f
 
@@ -138,21 +144,43 @@ fun ThinHorizontalWaveform(
             return@Canvas
         }
 
-        val horizontalPadding = 16.dp.toPx()
+        val horizontalPadding = 8.dp.toPx()
         val usableWidth = (size.width - horizontalPadding * 2f).coerceAtLeast(10f)
-        val step = usableWidth / bars.toFloat()
-        val barWidth = 2.dp.toPx()
+        val barPitch = 5.5.dp.toPx()
+        val barCount = (usableWidth / barPitch).toInt().coerceIn(16, 48)
+        val barWidth = 2.2.dp.toPx()
+        val minDotH = 2.5.dp.toPx()
+        val maxBarH = max(minDotH, size.height * 0.94f)
+        val startX = (size.width - (barCount - 1) * barPitch) / 2f
+        val historyOffset = (samples.size - barCount).coerceAtLeast(0)
+        val fadeCount = (barCount * 0.20f).coerceAtLeast(1f)
 
-        for (i in 0 until bars) {
-            val offsetFromCenter = abs(i - mid)
-            val distNorm = offsetFromCenter.toFloat() / mid.toFloat()
-            val sampleIdx = (samples.lastIndex - offsetFromCenter).coerceIn(0, samples.lastIndex)
-            val sample = samples[sampleIdx].coerceIn(0.05f, 1f)
-            val barH = max(2.5.dp.toPx(), sample * (1f - distNorm * 0.48f) * (size.height * 0.85f))
-            val x = midX + (i - mid) * step - barWidth / 2f
+        for (i in 0 until barCount) {
+            val isLiveBar = i == barCount - 1
+            val sample = when {
+                isLiveBar -> liveLevel
+                samples.isEmpty() -> 0f
+                else -> samples[(historyOffset + i).coerceIn(0, samples.lastIndex)].coerceIn(0f, 1f)
+            }
+            val barH = if (sample < 0.03f) {
+                minDotH
+            } else {
+                minDotH + sample * (maxBarH - minDotH)
+            }
+            val fadeAlpha = if (i < fadeCount) {
+                0.28f + 0.72f * (i.toFloat() / fadeCount)
+            } else {
+                1f
+            }
+            val barColor = when {
+                isLiveBar -> RecordRed
+                sample < 0.03f -> TextPrimary.copy(alpha = 0.27f * fadeAlpha)
+                else -> TextPrimary.copy(alpha = fadeAlpha)
+            }
+            val x = startX + i * barPitch - barWidth / 2f
 
             drawRoundRect(
-                color = if (i == mid) RecordRed else TextPrimary,
+                color = barColor,
                 topLeft = Offset(x, midY - barH / 2f),
                 size = Size(barWidth, barH),
                 cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f),

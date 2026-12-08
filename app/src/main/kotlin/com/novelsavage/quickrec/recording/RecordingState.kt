@@ -6,8 +6,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 object RecordingState {
-    private const val WAVE_BAR_COUNT = 25
-    private val FLAT_WAVE = List(WAVE_BAR_COUNT) { 0.05f }
+    private const val WAVE_BAR_COUNT = 48
+    private val FLAT_WAVE = List(WAVE_BAR_COUNT) { 0f }
 
     private val _isRecording = MutableStateFlow(false)
     val isRecording: StateFlow<Boolean> = _isRecording.asStateFlow()

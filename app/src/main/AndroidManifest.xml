@@ -47,8 +47,9 @@
             android:name=".assist.AssistRecordActivity"
             android:excludeFromRecents="true"
             android:exported="true"
-            android:launchMode="singleTop"
+            android:launchMode="singleInstance"
             android:showWhenLocked="true"
+            android:taskAffinity=""
             android:theme="@style/Theme.QuickRec.Overlay"
             android:turnScreenOn="true">
             <intent-filter>

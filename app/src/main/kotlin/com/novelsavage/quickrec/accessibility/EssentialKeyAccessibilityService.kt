@@ -79,8 +79,7 @@ class EssentialKeyAccessibilityService : AccessibilityService() {
                 val overlayIntent = Intent(this, AssistRecordActivity::class.java).apply {
                     addFlags(
                         Intent.FLAG_ACTIVITY_NEW_TASK or
-                            Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                            Intent.FLAG_ACTIVITY_CLEAR_TOP,
+                            Intent.FLAG_ACTIVITY_NO_ANIMATION,
                     )
                     putExtra(AssistRecordActivity.EXTRA_AUTO_START, false)
                     putExtra(AssistRecordActivity.EXTRA_TRIGGER_SOURCE, "essential_key")

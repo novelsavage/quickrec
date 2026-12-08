@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.MediaPlayer
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -104,10 +105,7 @@ class AssistRecordActivity : ComponentActivity() {
                     onRequestPermission = { micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO) },
                     onFinishRecording = { QuickRecForegroundService.stop(this) },
                     onCancelRecording = { QuickRecForegroundService.cancel(this) },
-                    onDismissOverlay = {
-                        RecordingState.clearPostRecordSheet()
-                        finish()
-                    },
+                    onDismissOverlay = { dismissCleanly() },
                 )
             }
         }
@@ -117,6 +115,24 @@ class AssistRecordActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleIncomingIntent(intent, isNew = true)
+    }
+
+    override fun onDestroy() {
+        if (isFinishing) {
+            RecordingState.clearPostRecordSheet()
+        }
+        super.onDestroy()
+    }
+
+    private fun dismissCleanly() {
+        RecordingState.clearPostRecordSheet()
+        finishAndRemoveTask()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
+        } else {
+            @Suppress("DEPRECATION")
+            overridePendingTransition(0, 0)
+        }
     }
 
     private fun handleIncomingIntent(intent: Intent?, isNew: Boolean) {
@@ -227,6 +243,8 @@ private fun AssistOverlayContent(
     }
 
     val postItem = activePostItemId?.let { id -> recordings.firstOrNull { it.id == id } }
+    val showFullSheet = needsMicPermission || (postItem != null && !isRecording && !isTranscribing)
+    val scrimColor = if (showFullSheet) Color(0x80000000) else Color(0x28000000)
     val resolvedMic = AudioInputMonitor.resolveDisplayOption(availableInputs, settings.micPreference)
     val displayMicName = if (isRecording) activeMicName else resolvedMic.name
     val displayMicExternal = if (isRecording) activeMicIsExternal else resolvedMic.isExternal
@@ -234,7 +252,7 @@ private fun AssistOverlayContent(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0x88000000))
+            .background(scrimColor)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -553,7 +571,7 @@ private fun AssistOverlayContent(
                                         isRecording = true,
                                         modifier = Modifier
                                             .weight(1f)
-                                            .height(26.dp),
+                                            .height(30.dp),
                                     )
                                     Surface(
                                         onClick = onCancelRecording,

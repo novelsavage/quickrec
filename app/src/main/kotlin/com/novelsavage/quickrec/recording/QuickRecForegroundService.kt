@@ -210,7 +210,7 @@ class QuickRecForegroundService : Service() {
                 val rawAmp = runCatching { mediaRecorder?.maxAmplitude ?: 0 }.getOrDefault(0)
                 val relativeLevel = amplitudeMeter.process(rawAmp)
                 RecordingState.updateMeter(elapsed, relativeLevel)
-                delay(65L)
+                delay(40L)
             }
         }
     }
@@ -494,7 +494,7 @@ class QuickRecForegroundService : Service() {
     ): Notification {
         val openTarget = if (includeActions) {
             Intent(this, AssistRecordActivity::class.java).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
                 putExtra(AssistRecordActivity.EXTRA_AUTO_START, false)
             }
         } else {
